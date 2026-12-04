@@ -53,15 +53,17 @@ that resembles it.
 
 What matters more than the round-trip working is what happens when it *cannot* work.
 The spec covers the subset of the grammar a portable document can carry faithfully.
-Anything outside it (a custom transform function, a pattern fill, hand-drawn
+Anything outside it (a custom transform function, a gradient fill, hand-drawn
 `sketch()` geometry, a secondary axis, per-layer data) is refused with an error
 naming the exact slot, rather than dropped on the floor and discovered later by
-looking at the picture:
+looking at the picture. A pattern fill from `pattern_stripe()` and its siblings
+does serialize, as the constructor and its arguments; a gradient has no such
+recipe:
 
 ```{r}
 #| error: true
 vplot(mtcars) |>
-  mark_bar(x = factor(cyl), fill = pattern_stripe()) |>
+  mark_bar(x = factor(cyl), fill = linear_gradient(c("steelblue", "white"))) |>
   as_spec()
 ```
 
