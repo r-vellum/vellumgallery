@@ -9,6 +9,8 @@ on:
   schedule:
     - cron: "17 5 * * 1" # Mondays, 05:17 UTC
   workflow_dispatch:
+  push: # TEMPORARY: lets the branch run once before the file is on main
+    branches: [ci/rerender-check]
 
 permissions:
   contents: read
