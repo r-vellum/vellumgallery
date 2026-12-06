@@ -23,7 +23,3 @@ p <- vplot(peng) |>
 #| echo: false
 vg(p, "bars")
 ```
-
-```{r}
-not_a_real_function()
-```
