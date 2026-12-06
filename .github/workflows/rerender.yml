@@ -9,6 +9,8 @@ on:
   schedule:
     - cron: "17 5 * * 1" # Mondays, 05:17 UTC
   workflow_dispatch:
+  push: # TEMPORARY: lets the branch run once before the file is on main
+    branches: [ci/rerender-check]
 
 permissions:
   contents: read
@@ -79,11 +81,14 @@ jobs:
           Rscript -e 'for (p in c("vellum", "vellumplot", "vellumwidget", "vellumverse")) cat(p, format(packageVersion(p)), packageDescription(p)$RemoteSha, "\n")'
 
       # One page at a time so a single broken page does not hide the others:
-      # every failing page is listed before the job fails.
+      # every failing page is listed before the job fails. The page list comes
+      # from `quarto inspect`, so it follows `project.render` in _quarto.yml.
       - name: Re-render every page
         run: |
+          mapfile -t pages < <(quarto inspect | jq -r --arg root "$PWD/" '.files.input[] | ltrimstr($root)')
+          echo "Rendering ${#pages[@]} pages"
           failed=()
-          for page in *.qmd gallery/*.qmd; do
+          for page in "${pages[@]}"; do
             echo "::group::$page"
             start=$SECONDS
             if quarto render "$page" --profile rerender --to html; then
@@ -102,4 +107,25 @@ jobs:
             printf 'failed: %s\n' "${failed[@]}"
             exit 1
           fi
-          echo "All pages rendered." >> "$GITHUB_STEP_SUMMARY"
+          echo "All ${#pages[@]} pages rendered." >> "$GITHUB_STEP_SUMMARY"
+
+      # Chunks marked `error: true` show an error on purpose, so a page whose
+      # call breaks for an API reason still renders. Catch the errors an API
+      # break produces in the rendered HTML instead.
+      - name: Check rendered pages for API errors
+        if: success() || failure()
+        run: |
+          pattern='could not find function|unused argument|is not an exported object|there is no package called'
+          mapfile -t hits < <(grep -rlE "$pattern" _site --include='*.html' | sort)
+          if [ ${#hits[@]} -gt 0 ]; then
+            echo "### Pages showing an API error" >> "$GITHUB_STEP_SUMMARY"
+            for html in "${hits[@]}"; do
+              page="${html#_site/}"
+              page="${page%.html}.qmd"
+              echo "::error file=$page::$page shows an API error"
+              grep -ohE ".{0,80}($pattern).{0,80}" "$html" | head -3
+              echo "- \`$page\`" >> "$GITHUB_STEP_SUMMARY"
+            done
+            exit 1
+          fi
+          echo "No API errors in the rendered pages."
