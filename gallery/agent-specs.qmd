@@ -168,3 +168,8 @@ which is the substrate under linked views and click-to-source. It is also how a 
 gets audited, since every element can name the data behind it. The hashing side of the
 same idea is in
 [A figure that carries its own provenance](provenance.qmd).
+
+```{r}
+#| error: true
+vellumplot::not_an_exported_object
+```
