@@ -1,0 +1,5 @@
+# Profile for the scheduled re-render check (.github/workflows/rerender.yml):
+# `quarto render --profile rerender` executes every R chunk against the
+# installed packages instead of reusing the committed _freeze/ output.
+execute:
+  freeze: false

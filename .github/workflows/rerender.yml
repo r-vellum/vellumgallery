@@ -1,0 +1,101 @@
+name: Re-render check
+
+# The published site reuses the frozen output in _freeze/, so a vellum API
+# change that breaks a gallery page goes unnoticed until someone re-renders
+# locally. This job installs the current main branch of every vellum package,
+# executes every page from scratch, and fails if any chunk errors. It never
+# publishes or commits anything.
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays, 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rerender-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rerender:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      # vellum compiles a Rust crate when it installs.
+      - name: Set up Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      # The four vellum packages from their main branches, plus everything the
+      # gallery pages load.
+      - name: Install R packages
+        uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          cache-version: rerender-1
+          packages: |
+            github::r-vellum/vellum
+            github::r-vellum/vellumplot
+            github::r-vellum/vellumwidget
+            github::r-vellum/vellumverse
+            any::rmarkdown
+            any::knitr
+            any::crosstalk
+            any::DT
+            any::gapminder
+            any::ggplot2
+            any::glue
+            any::gt
+            any::igraph
+            any::jsonlite
+            any::magick
+            any::MASS
+            any::nycflights13
+            any::palmerpenguins
+            any::rnaturalearth
+            any::rnaturalearthdata
+            any::sf
+            any::sessioninfo
+            github::schochastics/edgebundle
+
+      - name: Package versions
+        run: |
+          Rscript -e 'for (p in c("vellum", "vellumplot", "vellumwidget", "vellumverse")) cat(p, format(packageVersion(p)), packageDescription(p)$RemoteSha, "\n")'
+
+      # One page at a time so a single broken page does not hide the others:
+      # every failing page is listed before the job fails.
+      - name: Re-render every page
+        run: |
+          failed=()
+          for page in *.qmd gallery/*.qmd; do
+            echo "::group::$page"
+            start=$SECONDS
+            if quarto render "$page" --profile rerender --to html; then
+              echo "ok ($((SECONDS - start)) s)"
+            else
+              failed+=("$page")
+              echo "::error file=$page::$page failed to render"
+            fi
+            echo "::endgroup::"
+          done
+          if [ ${#failed[@]} -gt 0 ]; then
+            {
+              echo "### Pages that failed to render"
+              printf -- '- `%s`\n' "${failed[@]}"
+            } >> "$GITHUB_STEP_SUMMARY"
+            printf 'failed: %s\n' "${failed[@]}"
+            exit 1
+          fi
+          echo "All pages rendered." >> "$GITHUB_STEP_SUMMARY"
