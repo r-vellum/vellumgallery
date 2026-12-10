@@ -10,7 +10,7 @@ source("_helper.R")
 ```
 
 `mark_pie()` and `mark_donut()` take a `value` and a `fill`. A donut is a pie
-with a `hole`.
+with a hole; `inner_radius` sets its size as a fraction of the radius.
 
 ```{r}
 peng <- na.omit(datasets::penguins)
@@ -21,7 +21,7 @@ pie <- vplot(counts) |>
   labs(title = "Pie")
 
 donut <- vplot(counts) |>
-  mark_donut(value = Freq, fill = species, hole = 0.6) |>
+  mark_donut(value = Freq, fill = species, inner_radius = 0.6) |>
   labs(title = "Donut")
 
 p <- hconcat(pie, donut)
