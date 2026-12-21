@@ -2,6 +2,7 @@
 title: "Correlation matrix"
 description: "A heatmap of a correlation matrix drawn with tile marks and a diverging fill scale."
 categories: [Heatmaps]
+image: figs/correlation-tiles.png
 ---
 
 ```{r}
@@ -25,5 +26,10 @@ p <- vplot(hm) |>
 
 ```{r}
 #| echo: false
-vg(p, "correlation-tiles")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "correlation-tiles")
 ```

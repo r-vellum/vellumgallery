@@ -37,7 +37,12 @@ p <- vplot(spend) |>
 
 ```{r}
 #| echo: false
-vg(p, "pattern-stack")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "pattern-stack")
 ```
 
 Nothing in that image relies on colour. Print it, photocopy it, or hand it to a
@@ -73,7 +78,7 @@ p <- vplot(builders) |>
 
 ```{r}
 #| echo: false
-vg(p, "pattern-builders")
+p
 ```
 
 To hatch a single shape without a legend, write the builder straight into `fill`
@@ -112,7 +117,7 @@ p <- vplot(angles, width = 7, height = 3.2) |>
 
 ```{r}
 #| echo: false
-vg(p, "pattern-hatch-angles")
+p
 ```
 
 It takes the same `color`, `bg`, `spacing`, and `linewidth` arguments as the tile

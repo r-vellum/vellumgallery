@@ -54,7 +54,8 @@ any other plot.
 ```{r}
 #| echo: false
 #| fig-alt: "Bar chart of nine categories A to I with heights from 19 to 91, converted from the Vega-Lite simple bar chart example"
-vg(bars |> labs(title = "The Vega-Lite simple bar chart, drawn by vellum"), "vegalite-bar")
+bars |> labs(title = "The Vega-Lite simple bar chart, drawn by vellum") |>
+  labs(alt = "Bar chart of nine categories A to I with heights from 19 to 91, converted from the Vega-Lite simple bar chart example")
 ```
 
 ## External data, supplied from R

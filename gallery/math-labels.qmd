@@ -57,7 +57,12 @@ p <- vplot(dens, width = 7.5, height = 4.6) |>
 
 ```{r}
 #| echo: false
-vg(p, "math-normal")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "math-normal")
 ```
 
 `display = TRUE` sets a formula in display style: full-size fractions and
@@ -104,7 +109,7 @@ p2 <- vplot(power, width = 7.5, height = 3.2) |>
 
 ```{r}
 #| echo: false
-vg(p2, "math-power")
+p2
 ```
 
 ## The font

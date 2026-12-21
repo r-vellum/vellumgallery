@@ -2,6 +2,7 @@
 title: "Faceting"
 description: "Small multiples: one panel per level of a grouping variable with facet_wrap()."
 categories: [Composition]
+image: figs/facets.png
 ---
 
 ```{r}
@@ -21,7 +22,12 @@ p <- vplot(mtcars, width = 8, height = 3.4) |>
 
 ```{r}
 #| echo: false
-vg(p, "facets")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "facets")
 ```
 
 ## Strip labels
@@ -38,7 +44,7 @@ p_grid <- vplot(mtcars, width = 8, height = 4.4) |>
 
 ```{r}
 #| echo: false
-vg(p_grid, "facets-label-both")
+p_grid
 ```
 
 Long values can wrap onto several lines with `label_wrap_gen(width)`, and the
@@ -58,7 +64,7 @@ p_wrap <- vplot(cars, width = 8, height = 3.4) |>
 
 ```{r}
 #| echo: false
-vg(p_wrap, "facets-label-wrap")
+p_wrap
 ```
 
 ## A legend per panel
@@ -81,5 +87,5 @@ p_indep <- vplot(mtcars, width = 8, height = 3.4) |>
 
 ```{r}
 #| echo: false
-vg(p_indep, "facets-independent")
+p_indep
 ```

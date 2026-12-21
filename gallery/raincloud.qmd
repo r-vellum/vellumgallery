@@ -31,7 +31,12 @@ p <- vplot(peng, width = 7, height = 4.5) |>
 
 ```{r}
 #| echo: false
-vg(p, "raincloud")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "raincloud")
 ```
 
 Chinstrap and Gentoo bills cover the same range (40.9 to about 59 mm) with standard
@@ -63,7 +68,7 @@ p2 <- vplot(peng, width = 7, height = 3.4) |>
 
 ```{r}
 #| echo: false
-vg(p2, "raincloud-sina")
+p2
 ```
 
 The thin patch in the middle of the Chinstrap row comes from the data rather than from
@@ -82,7 +87,7 @@ p3 <- vplot(peng, width = 7, height = 3.4) |>
 
 ```{r}
 #| echo: false
-vg(p3, "raincloud-jitter")
+p3
 ```
 
 ## Under the sketch theme
@@ -102,7 +107,7 @@ p4 <- vplot(peng, width = 7, height = 4.5) |>
 
 ```{r}
 #| echo: false
-vg(p4, "raincloud-sketch")
+p4
 ```
 
 `mark_raincloud()` is exactly `mark_halfeye()` piped into `mark_point(position =

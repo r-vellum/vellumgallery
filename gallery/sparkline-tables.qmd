@@ -35,7 +35,12 @@ p <- vtable(metrics, spark = list(trend = "line", volume = "bar"), row_height = 
 
 ```{r}
 #| echo: false
-vg(p, "sparkline-vtable")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "sparkline-vtable")
 ```
 
 Every row's `trend` is a line sparkline and every row's `volume` a bar one,

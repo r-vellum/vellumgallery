@@ -2,6 +2,7 @@
 title: "Datashading a million points"
 description: "Aggregate-then-shade rendering that stays fast and legible at a million points."
 categories: [Big data]
+image: figs/datashade.png
 ---
 
 ```{r}
@@ -25,5 +26,10 @@ p <- vplot(df) |>
 
 ```{r}
 #| echo: false
-vg(p, "datashade")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "datashade")
 ```

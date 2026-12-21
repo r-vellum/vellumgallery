@@ -40,7 +40,12 @@ p <- vplot(states, width = 8.6, height = 4.6) |>
 
 ```{r}
 #| echo: false
-vg(p, "bubble-legend")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "bubble-legend")
 ```
 
 California's 21.2 million and New York's 18.1 million are the two circles that dominate,
@@ -67,7 +72,7 @@ p2 <- vplot(states, width = 8.6, height = 4.6) |>
 
 ```{r}
 #| echo: false
-vg(p2, "bubble-legend-stacked")
+p2
 ```
 
 Four keys, and they occupy the full height of the figure because each circle needs its own
@@ -94,7 +99,7 @@ p3 <- vplot(states, width = 8.6, height = 4.6) |>
 
 ```{r}
 #| echo: false
-vg(p3, "bubble-legend-narrow")
+p3
 ```
 
 The map is still readable and the legend is not: 10000 and 15000 sit almost on the same

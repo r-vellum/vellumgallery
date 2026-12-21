@@ -60,7 +60,12 @@ p <- vplot_from_spec(spec, data = peng)
 
 ```{r}
 #| echo: false
-vg(p, "agent-specs")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "agent-specs")
 ```
 
 `vplot_from_spec()` validates every referenced field against the data and dry-runs the
@@ -148,19 +153,22 @@ That `hint` is what turns a retry into a fix instead of another guess.
 ## Which rows drew this element
 
 The other half of an agent's problem is reading a figure back. `provenance_join()`
-compiles the plot once and returns one row per drawn element, carrying both the source
-rows that produced it and where it landed in device pixels:
+compiles the plot once and maps what it drew back to the data. By default it returns
+one row per emitted grob, and a colour-mapped scatter is a single grob, so that row
+covers every point. `level = "element"` gives one row per drawn element instead,
+carrying both the source rows that produced it and where it landed in device pixels:
 
 ```{r}
-pj <- provenance_join(p)
-pj[, c("id", "layer", "mark", "x", "y", "w", "h", "n_rows")]
+pj <- provenance_join(p, level = "element")
+nrow(pj)
+head(pj[, c("id", "layer", "mark", "x", "y", "w", "h", "n_rows")], 4)
 ```
 
-The scatter draws as three grobs, one per species, so each row here covers a whole
-group and its bounding box. `rows` is a list column of indices back into the data:
+One row per penguin, each with its own box. `rows` is a list column of indices back
+into the data:
 
 ```{r}
-head(peng[pj$rows[[3]], c("species", "flipper_len", "body_mass")], 4)
+peng[pj$rows[[3]], c("species", "flipper_len", "body_mass")]
 ```
 
 Given a pixel, the boxes say which element was hit and the indices say what it means,

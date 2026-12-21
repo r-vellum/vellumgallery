@@ -2,6 +2,7 @@
 title: "Rich text labels with md()"
 description: "Markdown markup in titles and axis names: bold, italic, superscript, and subscript via md()."
 categories: [Text]
+image: figs/richtext.png
 ---
 
 ```{r}
@@ -30,5 +31,10 @@ p <- vplot(peng) |>
 
 ```{r}
 #| echo: false
-vg(p, "richtext")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "richtext")
 ```

@@ -2,6 +2,7 @@
 title: "Hexagonal binning"
 description: "Twenty thousand points binned into hexagons, shaded by count with a perceptual palette."
 categories: [Heatmaps]
+image: figs/hexbin.png
 ---
 
 ```{r}
@@ -26,5 +27,10 @@ p <- vplot(df) |>
 
 ```{r}
 #| echo: false
-vg(p, "hexbin")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "hexbin")
 ```

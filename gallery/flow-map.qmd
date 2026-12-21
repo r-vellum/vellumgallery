@@ -2,6 +2,7 @@
 title: "Flow map"
 description: "A one-to-many flow map: migration into California fans out along merging branches sized by volume."
 categories: [Networks]
+image: figs/flow-map.png
 ---
 
 ```{r}
@@ -35,7 +36,12 @@ p <- vgraph(g, layout = xy) |>
 
 ```{r}
 #| echo: false
-vg(p, "flow-map")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "flow-map")
 ```
 
 `type = "spiral"` (the default) is an angle-restricted spiral tree: planar,

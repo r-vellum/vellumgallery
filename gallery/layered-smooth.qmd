@@ -2,6 +2,7 @@
 title: "Layered marks: points and a smooth"
 description: "Two marks over the same data: a scatter and a linear smooth with a confidence band."
 categories: [Basics]
+image: figs/layered-smooth.png
 ---
 
 ```{r}
@@ -25,5 +26,10 @@ p <- vplot(peng) |>
 
 ```{r}
 #| echo: false
-vg(p, "layered-smooth")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "layered-smooth")
 ```

@@ -2,6 +2,7 @@
 title: "Sankey diagram"
 description: "A multi-stage energy-flow diagram, with ribbons that fade from their source colour to their target."
 categories: [Flows]
+image: figs/sankey.png
 ---
 
 ```{r}
@@ -42,5 +43,10 @@ to its target's, so a flow's origin and destination both read at a glance.
 
 ```{r}
 #| echo: false
-vg(p, "sankey")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "sankey")
 ```

@@ -2,6 +2,7 @@
 title: "Pie and donut"
 description: "The same category counts as a pie and as a donut, with a configurable hole."
 categories: [Polar]
+image: figs/pie-donut.png
 ---
 
 ```{r}
@@ -29,5 +30,10 @@ p <- hconcat(pie, donut)
 
 ```{r}
 #| echo: false
-vg(p, "pie-donut")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "pie-donut")
 ```

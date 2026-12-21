@@ -2,6 +2,7 @@
 title: "Hand-drawn sketch style"
 description: "A Rough.js-style hand-drawn rendering, applied per mark or as a whole theme."
 categories: [Effects]
+image: figs/sketch.png
 ---
 
 ```{r}
@@ -22,5 +23,10 @@ p <- vplot(datasets::iris) |>
 
 ```{r}
 #| echo: false
-vg(p, "sketch")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "sketch")
 ```

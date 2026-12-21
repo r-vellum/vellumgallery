@@ -34,7 +34,12 @@ p <- vplot(means, width = 7, height = 4.5) |>
 
 ```{r}
 #| echo: false
-vg(p, "series-labels")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "series-labels")
 ```
 
 Here is the same chart with a key instead, for the comparison:
@@ -47,7 +52,7 @@ p2 <- vplot(means, width = 7, height = 4.5) |>
 
 ```{r}
 #| echo: false
-vg(p2, "series-labels-legend")
+p2
 ```
 
 Five lines, five colours, and a box on the right that has to be consulted. The legend
@@ -76,7 +81,7 @@ p3 <- vplot(five, width = 7.2, height = 4.6) |>
 
 ```{r}
 #| echo: false
-vg(p3, "series-labels-crowded")
+p3
 ```
 
 Greece, Costa Rica and the United States end within 1.3 years of each other and still

@@ -32,7 +32,12 @@ p <- vplot(g2007, width = 7.2, height = 4.8) |>
 
 ```{r}
 #| echo: false
-vg(p, "outlier-labels")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "outlier-labels")
 ```
 
 Four names out of 142 rows: Norway, Kuwait, Singapore and the United States, the only
@@ -56,7 +61,7 @@ p2 <- vplot(g2007, width = 7.2, height = 4.8) |>
 
 ```{r}
 #| echo: false
-vg(p2, "outlier-labels-grouped")
+p2
 ```
 
 Norway, Kuwait and Singapore stop being outliers, because among rich countries and among
@@ -82,7 +87,7 @@ p3 <- vplot(g2007, width = 7.2, height = 4.4) |>
 
 ```{r}
 #| echo: false
-vg(p3, "outlier-labels-sd")
+p3
 ```
 
 Seven names instead of four: Switzerland, Ireland and Hong Kong join the original set,

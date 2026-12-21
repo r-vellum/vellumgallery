@@ -2,6 +2,7 @@
 title: "Choropleth map"
 description: "An sf object drawn directly with mark_sf() and a proper map projection via coord_sf()."
 categories: [Spatial]
+image: figs/choropleth.png
 ---
 
 ```{r}
@@ -26,7 +27,12 @@ p <- vplot(nc, width = 8, height = 3.6) |>
 
 ```{r}
 #| echo: false
-vg(p, "choropleth")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "choropleth")
 ```
 
 ## Dissolving the borders between equal values
@@ -53,7 +59,7 @@ p_merged <- vplot(nc, width = 8, height = 3.6) |>
 
 ```{r}
 #| echo: false
-vg(p_merged, "choropleth-merged")
+p_merged
 ```
 
 Compare it with the same classes drawn feature by feature. Same colours, but every
@@ -69,7 +75,7 @@ p_unmerged <- vplot(nc, width = 8, height = 3.6) |>
 
 ```{r}
 #| echo: false
-vg(p_unmerged, "choropleth-unmerged")
+p_unmerged
 ```
 
 `merge` is ignored on an interactive layer, and necessarily so: merging throws away
@@ -102,5 +108,5 @@ p_bi <- vplot(nc_bi, width = 8, height = 3.6) |>
 
 ```{r}
 #| echo: false
-vg(p_bi, "choropleth-bivariate")
+p_bi
 ```

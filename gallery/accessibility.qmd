@@ -28,7 +28,12 @@ p <- vplot(pen) |>
 
 ```{r}
 #| echo: false
-vg(p, "accessibility")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "accessibility")
 ```
 
 ## What a screen reader gets
@@ -106,7 +111,7 @@ p_facet <- vplot(pen) |>
 
 ```{r}
 #| echo: false
-vg(p_facet, "accessibility-facet")
+p_facet
 ```
 
 ```{r}

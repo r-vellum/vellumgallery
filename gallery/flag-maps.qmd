@@ -58,7 +58,12 @@ edge keeps the silhouette crisp against the page.
 
 ```{r}
 #| echo: false
-vg(flag_map("Brazil", "br"), "flag-brazil")
+flag_map("Brazil", "br")
+```
+
+```{r}
+#| include: false
+thumb(flag_map("Brazil", "br"), "flag-brazil")
 ```
 
 The same function works on any single-body country. Germany's three bands and
@@ -66,12 +71,12 @@ Kenya's central shield come through with the flags stretched to fit.
 
 ```{r}
 #| echo: false
-vg(flag_map("Germany", "de"), "flag-germany")
+flag_map("Germany", "de")
 ```
 
 ```{r}
 #| echo: false
-vg(flag_map("Kenya", "ke"), "flag-kenya")
+flag_map("Kenya", "ke")
 ```
 
 Two things to watch. The flag is stretched to the bounding box, so a tall

@@ -32,7 +32,12 @@ p <- vplot(peng, width = 6.5, height = 4.5) |>
 
 ```{r}
 #| echo: false
-vg(p, "signif")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "signif")
 ```
 
 Adelie and Chinstrap bills are the same depth as far as 214 birds can tell, p = 0.53.
@@ -66,7 +71,7 @@ p2 <- vplot(peng, width = 6.5, height = 4.5) |>
 
 ```{r}
 #| echo: false
-vg(p2, "signif-raincloud")
+p2
 ```
 
 Here the annotation and the data agree about something a bracket alone would not tell
@@ -87,7 +92,7 @@ p3 <- vplot(peng, width = 6.5, height = 4) |>
 
 ```{r}
 #| echo: false
-vg(p3, "signif-adjacent")
+p3
 ```
 
 `step` controls the vertical gap between stacked brackets and `tip_length` the down-ticks
@@ -111,7 +116,7 @@ p4 <- vplot(peng, width = 6.5, height = 4.5) |>
 
 ```{r}
 #| echo: false
-vg(p4, "signif-sketch")
+p4
 ```
 
 The t-test agrees with the rank test on all three comparisons here, which is what you

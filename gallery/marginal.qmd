@@ -33,7 +33,7 @@ p <- vplot(pen) |>
 
 ```{r}
 #| echo: false
-vg(p, "marginal")
+p
 ```
 
 The top curve is faintly bimodal and the right one clearly so, a hint that the
@@ -56,7 +56,12 @@ p <- vplot(pen) |>
 
 ```{r}
 #| echo: false
-vg(p, "marginal-grouped")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "marginal-grouped")
 ```
 
 ## Histograms instead
@@ -73,7 +78,7 @@ p <- vplot(pen) |>
 
 ```{r}
 #| echo: false
-vg(p, "marginal-hist")
+p
 ```
 
 `add_marginal()` works on a single Cartesian panel, so it does not combine with

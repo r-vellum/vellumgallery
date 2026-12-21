@@ -2,6 +2,7 @@
 title: "Cyberpunk dashboard"
 description: "Four neon panels composed into one dark dashboard with a design string, glowing lines, and a gradient area fill."
 categories: [Composition, Effects]
+image: figs/cyberpunk-dashboard.png
 ---
 
 ```{r}
@@ -61,5 +62,10 @@ p <- concat(
 
 ```{r}
 #| echo: false
-vg(p, "cyberpunk-dashboard", dpi = 150)
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "cyberpunk-dashboard")
 ```

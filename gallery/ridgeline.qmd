@@ -84,7 +84,13 @@ is a mapping. To map a vector from the environment rather than set it, write
 ```{r}
 #| echo: false
 #| fig-alt: "Fifty-two white density ridges on black, one per week of 2013, stacked top to bottom: narrow cold ridges at the top, wide warm ones shifted right in the middle, cold ones again at the bottom"
-vg(p, "ridgeline-poster")
+p |>
+  labs(alt = "Fifty-two white density ridges on black, one per week of 2013, stacked top to bottom: narrow cold ridges at the top, wide warm ones shifted right in the middle, cold ones again at the bottom")
+```
+
+```{r}
+#| include: false
+thumb(p, "ridgeline-poster")
 ```
 
 Read it top to bottom and the year goes by. January's ridges are low and wide,

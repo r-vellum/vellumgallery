@@ -33,7 +33,12 @@ p <- vvenn(members, width = 6, height = 5)
 
 ```{r}
 #| echo: false
-vg(p, "venn-3")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "venn-3")
 ```
 
 Each region is labelled with how many elements fall in *exactly* that combination of
@@ -60,7 +65,7 @@ p2 <- vvenn(membership, width = 6, height = 4)
 
 ```{r}
 #| echo: false
-vg(p2, "venn-2")
+p2
 ```
 
 Because the regions are geometry and not compositing, this is one of the cases where

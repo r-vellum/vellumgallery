@@ -84,7 +84,12 @@ p <- concat(line, bars, winloss, design = "A\nB\nC")
 
 ```{r}
 #| echo: false
-vg(p, "sparkline-shapes")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "sparkline-shapes")
 ```
 
 ## A trend callout inside a plot
@@ -110,7 +115,7 @@ p <- vplot(monthly) |>
 
 ```{r}
 #| echo: false
-vg(p, "sparkline-callout")
+p
 ```
 
 For sparklines that live in a table rather than a sentence, see
