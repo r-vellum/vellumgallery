@@ -57,6 +57,15 @@ deploys `_site/` to GitHub Pages via the Pages Actions pipeline (Pages source:
 refreshed `_freeze/` directory** (and any changed images under `gallery/figs/`
 or `figs/`). If you forget, the deployed site will keep showing the old output.
 
+The frozen output also ages as the vellum packages change. Every Monday the
+re-render workflow (`.github/workflows/rerender.yml`) installs the main branch
+of each vellum package, renders every page from scratch, and opens (or updates)
+a pull request from the `rerender/weekly` branch with the refreshed `_freeze/`
+and `gallery/figs/`. A page that fails keeps its old output and is listed in
+the pull request. Merging the pull request publishes the site; run the workflow
+by hand (*Actions > Re-render > Run workflow*) after a release to publish the
+new output sooner.
+
 ## Notes
 
 - Plots are rendered with `render_plot()` and embedded with `include_graphics()`
