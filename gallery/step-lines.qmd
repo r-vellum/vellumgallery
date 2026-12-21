@@ -35,23 +35,20 @@ render_plot(p, "figs/step-lines.png", dpi = 72)
 
 `direction` says where the step happens. `"hv"` (the default) moves across, then up
 or down, so each value holds until the next observation. `"vh"` steps first, so each
-value applies from the observation before it. `"mid"` steps halfway between the two.
+value applies from the observation before it.
 
 ```{r}
-three <- rbind(
+two <- rbind(
   transform(arrivals[1:12, ], direction = "hv"),
-  transform(arrivals[1:12, ], direction = "vh"),
-  transform(arrivals[1:12, ], direction = "mid")
+  transform(arrivals[1:12, ], direction = "vh")
 )
 
-vplot(three, width = 7, height = 3) |>
+vplot(two, width = 7, height = 3) |>
   mark_point(x = minute, y = queue, size = 1.4, color = "grey50") |>
-  mark_step(data = three[three$direction == "hv", ], x = minute, y = queue,
+  mark_step(data = two[two$direction == "hv", ], x = minute, y = queue,
             direction = "hv", color = "#6b4f2c") |>
-  mark_step(data = three[three$direction == "vh", ], x = minute, y = queue,
+  mark_step(data = two[two$direction == "vh", ], x = minute, y = queue,
             direction = "vh", color = "#6b4f2c") |>
-  mark_step(data = three[three$direction == "mid", ], x = minute, y = queue,
-            direction = "mid", color = "#6b4f2c") |>
   facet_wrap(~direction) |>
   labs(x = "minute", y = "queue")
 ```
