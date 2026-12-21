@@ -53,9 +53,10 @@ Rust, or vellum packages. It reuses the frozen output when it renders, then
 deploys `_site/` to GitHub Pages via the Pages Actions pipeline (Pages source:
 *GitHub Actions*).
 
-**This means: after editing any R chunk, re-render locally and commit the
-refreshed `_freeze/` directory** (and any changed images under `gallery/figs/`
-or `figs/`). If you forget, the deployed site will keep showing the old output.
+**This means: after editing any R chunk, re-render that page locally and
+commit its refreshed `_freeze/` entry** (and any changed images under
+`gallery/figs/` or `figs/`). A page whose source no longer matches its frozen
+output is executed by the publish workflow, which has no R and fails.
 
 The frozen output also ages as the vellum packages change. Every Monday the
 re-render workflow (`.github/workflows/rerender.yml`) installs the main branch
@@ -65,6 +66,22 @@ and `gallery/figs/`. A page that fails keeps its old output and is listed in
 the pull request. Merging the pull request publishes the site; run the workflow
 by hand (*Actions > Re-render > Run workflow*) after a release to publish the
 new output sooner.
+
+### The Linux re-render is canonical
+
+The re-render runs on Linux (GitHub Actions `ubuntu-latest`, current R
+release, default fonts, so `"sans"` is DejaVu Sans), and its output is the
+gallery's canonical output. A local render is a preview: fonts, the R version
+and the platform's maths library all show in the figures (a p-value, a text
+width, a lint finding). So:
+
+- Do not commit locally rendered `_freeze/` or `gallery/figs/` output for pages
+  your pull request does not add or change.
+- For a page it does add or change, commit your local render so the source and
+  its frozen output match, and say in the pull request that the next weekly
+  re-render replaces that output with the Linux one.
+- Check a page under the Linux fonts before you claim something about its
+  output in the prose; the re-render pull request is where to look.
 
 ## Notes
 

@@ -23,7 +23,7 @@ d <- data.frame(
   x = mtcars$wt, y = mtcars$mpg,
   everything = "all cars"     # one level: an encoding that says nothing
 )
-note <- data.frame(x = 2.6, y = 33.5, label = "measured in 1974")
+note <- data.frame(x = 2.6, y = 34.5, label = "measured in 1974")
 
 bad <- vplot(d, width = 7, height = 4.4) |>
   mark_point(x = x, y = y, color = everything, size = 2) |>
@@ -45,7 +45,7 @@ bad
 plot_lint(bad)
 ```
 
-A caption at 1.3:1 against the panel behind it, eight illegible tick labels, and a
+A caption at 1.0:1 against the panel behind it, ten illegible tick labels, and a
 colour scale with one level: an encoding that carries no information and a legend
 that takes up space to say so. The result is a data frame, one row per finding
 (`rule`, `severity`, `node`, `message`), so it is as easy to assert on in a test as
