@@ -147,7 +147,6 @@ net <- net |>
 
 ```{r}
 #| echo: false
-#| fig-alt: "Network of Bundesliga transfers in summer 2025: 18 clubs on an inner ring and 35 countries on an outer ring, each drawn as a pie of transfer types, with lines between clubs that traded players and thicker lines for more players"
 net |>
   labs(alt = "Network of Bundesliga transfers in summer 2025: 18 clubs on an inner ring and 35 countries on an outer ring, each drawn as a pie of transfer types, with lines between clubs that traded players and thicker lines for more players")
 ```

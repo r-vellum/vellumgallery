@@ -91,7 +91,6 @@ p <- vplot(pr, width = 7.5, height = 8) |>
 
 ```{r}
 #| echo: false
-#| fig-alt: "Circular bar chart of annual precipitation in 70 US cities, sorted from Mobile (170 cm) at twelve o'clock clockwise down to Phoenix (18 cm), each bar labelled with its city and value along its angle"
 p |>
   labs(alt = "Circular bar chart of annual precipitation in 70 US cities, sorted from Mobile (170 cm) at twelve o'clock clockwise down to Phoenix (18 cm), each bar labelled with its city and value along its angle")
 ```

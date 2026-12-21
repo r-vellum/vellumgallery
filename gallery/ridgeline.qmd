@@ -83,7 +83,6 @@ is a mapping. To map a vector from the environment rather than set it, write
 
 ```{r}
 #| echo: false
-#| fig-alt: "Fifty-two white density ridges on black, one per week of 2013, stacked top to bottom: narrow cold ridges at the top, wide warm ones shifted right in the middle, cold ones again at the bottom"
 p |>
   labs(alt = "Fifty-two white density ridges on black, one per week of 2013, stacked top to bottom: narrow cold ridges at the top, wide warm ones shifted right in the middle, cold ones again at the bottom")
 ```

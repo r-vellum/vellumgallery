@@ -95,6 +95,12 @@ hand. Start one server, hand it a handshake and three tool calls on stdin, and r
 replies back off stdout:
 
 ```{r}
+#| include: false
+# The server refuses to overwrite a file it did not write itself.
+unlink("figs/agent-specs-mcp.png")
+```
+
+```{r}
 csv <- file.path(tempdir(), "penguins.csv")
 write.csv(peng, csv, row.names = FALSE)
 
@@ -109,15 +115,17 @@ call <- function(id, name, arguments) {
 session <- c(
   req(1, "initialize"),
   req(2, "tools/list"),
-  call(3, "list_fields", list(data_path = csv)),
-  call(4, "render_spec", list(spec = spec, data_path = csv,
-                              out_path = "figs/agent-specs-mcp.png")),
+  call(3, "list_fields", list(data_path = "penguins.csv")),
+  call(4, "render_spec", list(spec = spec, data_path = "penguins.csv",
+                              out_path = "agent-specs-mcp.png")),
   call(5, "render_spec", list(spec = sub("body_mass", "mass", spec, fixed = TRUE),
-                              data_path = csv))
+                              data_path = "penguins.csv"))
 )
 
-out <- system2("Rscript", c("-e", shQuote("vellumplot::mcp_serve()")),
-               input = session, stdout = TRUE)
+# The server reads data only from `data_dir` and writes figures only into
+# `out_dir`; paths in a request are relative to those.
+serve <- sprintf('vellumplot::mcp_serve(out_dir = "figs", data_dir = "%s")', tempdir())
+out <- system2("Rscript", c("-e", shQuote(serve)), input = session, stdout = TRUE)
 replies <- lapply(out, jsonlite::fromJSON, simplifyVector = FALSE)
 
 length(replies)
@@ -127,10 +135,13 @@ vapply(replies[[2]]$result$tools, `[[`, character(1), "name")
 
 Five requests, five replies, one process. Request 3 is `list_fields`, which hands back
 the same table `spec_fields()` printed above, this time as JSON. Request 4 renders, and
-reports where it put the file:
+reports where it put the file: an absolute path inside the server's `out_dir`, shown
+here by its file name only.
 
 ```{r}
-cat(replies[[4]]$result$content[[1]]$text)
+rendered <- jsonlite::fromJSON(replies[[4]]$result$content[[1]]$text)
+rendered$ok
+basename(rendered$path)
 ```
 
 ```{r}
