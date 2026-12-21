@@ -42,8 +42,8 @@ thumb(p, "signif")
 
 Adelie and Chinstrap bills are the same depth as far as 214 birds can tell, p = 0.53.
 Gentoo bills are shallower than either by about three and a half millimetres, and the
-p-values there are below what a double can tell from zero: the test may report exactly
-0, so the label gives the bound, p < 2.22e-16, as ggsignif does.
+p-values there are below machine precision, where the computed value means little (the
+test may report exactly 0), so the label gives the bound, p < 2.22e-16, as ggsignif does.
 
 The default test is `wilcox.test`, and the p-values are the raw ones, with no
 multiplicity adjustment. Worth knowing before you draw six brackets:

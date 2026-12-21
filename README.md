@@ -53,8 +53,8 @@ Rust, or vellum packages. It reuses the frozen output when it renders, then
 deploys `_site/` to GitHub Pages via the Pages Actions pipeline (Pages source:
 *GitHub Actions*).
 
-**This means: after editing any R chunk, re-render that page locally and
-commit its refreshed `_freeze/` entry** (and any changed images under
+**This means: after editing a page, re-render it locally and commit its
+refreshed `_freeze/` entry** (and any changed images under
 `gallery/figs/` or `figs/`). A page whose source no longer matches its frozen
 output is executed by the publish workflow, which has no R and fails.
 
