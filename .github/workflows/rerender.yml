@@ -1,10 +1,25 @@
-name: Re-render check
+name: Re-render
 
-# The published site reuses the frozen output in _freeze/, so a vellum API
-# change that breaks a gallery page goes unnoticed until someone re-renders
-# locally. This job installs the current main branch of every vellum package,
-# executes every page from scratch, and fails if any chunk errors. It never
-# publishes or commits anything.
+# The published site reuses the frozen output in _freeze/, so it shows what the
+# vellum packages drew when each page was last rendered, and a vellum API change
+# that breaks a page goes unnoticed until someone re-renders. Every week this
+# job installs the current main branch of every vellum package, executes every
+# page from scratch, and opens (or updates) a pull request with the refreshed
+# _freeze/ and gallery/figs/. Merging that pull request publishes the site.
+#
+# A page that fails to render, or renders an API error, keeps its old output
+# (its _freeze/ entry and every file it wrote under gallery/figs/): it is listed
+# in the pull request and the job summary, and the workflow fails once the pull
+# request is up.
+#
+# Two jobs: `render` installs packages and runs page code with a read-only
+# token and no stored git credentials, and hands its output over as an
+# artifact; only `pull-request`, which runs no package or page code, can write.
+#
+# Opening the pull request with the default GITHUB_TOKEN needs the repository
+# setting "Allow GitHub Actions to create and approve pull requests"
+# (Settings > Actions > General). Without it the refreshed branch is still
+# pushed and only the pull-request step fails.
 on:
   schedule:
     - cron: "17 5 * * 1" # Mondays, 05:17 UTC
@@ -18,14 +33,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  rerender:
+  render:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # vellum compiles a Rust crate when it installs.
       # Its cargo cache wants a Cargo.toml in the checkout, which this repo
@@ -76,54 +95,131 @@ jobs:
 
       - name: Package versions
         run: |
-          Rscript -e 'for (p in c("vellum", "vellumplot", "vellumwidget", "vellumverse")) cat(p, format(packageVersion(p)), packageDescription(p)$RemoteSha, "\n")'
+          Rscript -e 'for (p in c("vellum", "vellumplot", "vellumwidget", "vellumverse")) cat(sprintf("- %s %s (r-vellum/%s@%s)\n", p, format(packageVersion(p)), p, substr(packageDescription(p)$RemoteSha, 1, 7)))' | tee versions.md
 
-      # One page at a time so a single broken page does not hide the others:
-      # every failing page is listed before the job fails. The page list comes
-      # from `quarto inspect`, so it follows `project.render` in _quarto.yml.
+      # One page at a time so a single broken page does not hide the others.
+      # Rendering a single page always executes it, even under `freeze: auto`,
+      # and writes its fresh output to _freeze/. The page list comes from
+      # `quarto inspect`, so it follows `project.render` in _quarto.yml.
+      #
+      # Chunks marked `error: true` show an error on purpose, so a page whose
+      # call breaks for an API reason still renders; the rendered HTML is
+      # checked for the errors an API break produces.
+      #
+      # gallery/figs/ is copied before each page, so a page that fails gets
+      # back exactly the files it had, including ones it deleted or added.
       - name: Re-render every page
         run: |
+          pattern='could not find function|unused argument|is not an exported object|there is no package called'
           mapfile -t pages < <(quarto inspect | jq -r --arg root "$PWD/" '.files.input[] | ltrimstr($root)')
           echo "Rendering ${#pages[@]} pages"
-          failed=()
+          : > failed.txt
+          figs_before="$RUNNER_TEMP/figs-before"
           for page in "${pages[@]}"; do
             echo "::group::$page"
+            rm -rf "$figs_before" && cp -a gallery/figs "$figs_before"
             start=$SECONDS
-            if quarto render "$page" --profile rerender --to html; then
+            ok=true
+            if ! quarto render "$page" --to html; then
+              ok=false
+              echo "::error file=$page::$page failed to render"
+            else
+              html="_site/${page%.qmd}.html"
+              if [ -f "$html" ] && grep -qE "$pattern" "$html"; then
+                ok=false
+                echo "::error file=$page::$page shows an API error"
+                grep -ohE ".{0,80}($pattern).{0,80}" "$html" | head -n 3 || true
+              fi
+            fi
+            if $ok; then
               echo "ok ($((SECONDS - start)) s)"
             else
-              failed+=("$page")
-              echo "::error file=$page::$page failed to render"
+              echo "$page" >> failed.txt
+              dir="_freeze/${page%.qmd}"
+              git checkout HEAD -- "$dir" 2>/dev/null || true
+              git clean -fdq -- "$dir"
+              rm -rf gallery/figs && cp -a "$figs_before" gallery/figs
             fi
             echo "::endgroup::"
           done
-          if [ ${#failed[@]} -gt 0 ]; then
-            {
-              echo "### Pages that failed to render"
-              printf -- '- `%s`\n' "${failed[@]}"
-            } >> "$GITHUB_STEP_SUMMARY"
-            printf 'failed: %s\n' "${failed[@]}"
-            exit 1
-          fi
-          echo "All ${#pages[@]} pages rendered." >> "$GITHUB_STEP_SUMMARY"
 
-      # Chunks marked `error: true` show an error on purpose, so a page whose
-      # call breaks for an API reason still renders. Catch the errors an API
-      # break produces in the rendered HTML instead.
-      - name: Check rendered pages for API errors
-        if: success() || failure()
+      - name: Describe the run
         run: |
-          pattern='could not find function|unused argument|is not an exported object|there is no package called'
-          mapfile -t hits < <(grep -rlE "$pattern" _site --include='*.html' | sort)
-          if [ ${#hits[@]} -gt 0 ]; then
-            echo "### Pages showing an API error" >> "$GITHUB_STEP_SUMMARY"
-            for html in "${hits[@]}"; do
-              page="${html#_site/}"
-              page="${page%.html}.qmd"
-              echo "::error file=$page::$page shows an API error"
-              grep -ohE ".{0,80}($pattern).{0,80}" "$html" | head -3
-              echo "- \`$page\`" >> "$GITHUB_STEP_SUMMARY"
-            done
+          {
+            echo "Re-rendered every page against the main branches of:"
+            echo
+            cat versions.md
+            echo
+            if [ -s failed.txt ]; then
+              echo "These pages failed to render or show an API error, and keep their old output:"
+              echo
+              sed 's/.*/- `&`/' failed.txt
+            else
+              echo "Every page rendered."
+            fi
+            echo
+            echo "Merging this pull request publishes the site."
+          } > pr-body.md
+          cat pr-body.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the output
+        uses: actions/upload-artifact@v4
+        with:
+          name: rerender-output
+          path: |
+            _freeze
+            gallery/figs
+            pr-body.md
+            failed.txt
+          include-hidden-files: true
+          retention-days: 7
+
+  pull-request:
+    needs: render
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      # Replace the committed output with the rendered one, so files a page
+      # no longer writes disappear too.
+      - name: Remove the committed output
+        run: rm -rf _freeze gallery/figs
+
+      - name: Download the output
+        uses: actions/download-artifact@v4
+        with:
+          name: rerender-output
+          path: ${{ runner.temp }}/rerender
+
+      - name: Put the output in place
+        run: |
+          out="$RUNNER_TEMP/rerender"
+          cp -a "$out/_freeze" _freeze
+          mkdir -p gallery
+          cp -a "$out/gallery/figs" gallery/figs
+          cp "$out/pr-body.md" "$RUNNER_TEMP/"
+          # upload-artifact may drop an empty failed.txt
+          cp "$out/failed.txt" "$RUNNER_TEMP/" 2>/dev/null || : > "$RUNNER_TEMP/failed.txt"
+
+      - name: Open or update the pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: rerender/weekly
+          delete-branch: true
+          add-paths: |
+            _freeze
+            gallery/figs
+          commit-message: "chore: re-render the gallery against the current vellum packages"
+          title: "chore: re-render the gallery against the current vellum packages"
+          body-path: ${{ runner.temp }}/pr-body.md
+
+      - name: Fail if a page failed
+        run: |
+          if [ -s "$RUNNER_TEMP/failed.txt" ]; then
+            printf 'failed: %s\n' $(cat "$RUNNER_TEMP/failed.txt")
             exit 1
           fi
-          echo "No API errors in the rendered pages."
