@@ -28,7 +28,7 @@ p_bad <- vplot(arrests, width = 7, height = 4.8) |>
 
 ```{r}
 #| echo: false
-vg(p_bad, "repel-before")
+p_bad
 ```
 
 Add `repel = TRUE` and the labels move apart:
@@ -43,7 +43,12 @@ p_good <- vplot(arrests, width = 7, height = 4.8) |>
 
 ```{r}
 #| echo: false
-vg(p_good, "repel-after")
+p_good
+```
+
+```{r}
+#| include: false
+thumb(p_good, "repel-after")
 ```
 
 ## Where it happens matters
@@ -73,7 +78,7 @@ p_facet <- vplot(arrests, width = 7.5, height = 5) |>
 
 ```{r}
 #| echo: false
-vg(p_facet, "repel-facets")
+p_facet
 ```
 
 A polar panel repels too, which used to be a hard error. Placement in a warped
@@ -94,7 +99,7 @@ p_polar <- vplot(top, width = 6.5, height = 5.4) |>
 
 ```{r}
 #| echo: false
-vg(p_polar, "repel-polar")
+p_polar
 ```
 
 The leader lines come from the same solve that placed the labels, so they point

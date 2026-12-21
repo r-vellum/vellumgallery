@@ -2,6 +2,7 @@
 title: "Network diagram"
 description: "A node-link diagram from an igraph graph, laid out with a stress layout."
 categories: [Networks]
+image: figs/network.png
 ---
 
 ```{r}
@@ -31,5 +32,10 @@ p <- vgraph(g, layout = "stress") |>
 
 ```{r}
 #| echo: false
-vg(p, "network")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "network")
 ```

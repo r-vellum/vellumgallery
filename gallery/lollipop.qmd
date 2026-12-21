@@ -2,6 +2,7 @@
 title: "Lollipop chart"
 description: "A lollipop built from primitives: a segment mark for the stems and a point mark for the heads."
 categories: [Basics]
+image: figs/lollipop.png
 ---
 
 ```{r}
@@ -25,5 +26,10 @@ p <- vplot(mt) |>
 
 ```{r}
 #| echo: false
-vg(p, "lollipop")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "lollipop")
 ```

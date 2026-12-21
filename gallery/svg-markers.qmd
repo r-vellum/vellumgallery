@@ -34,7 +34,7 @@ above. `size` is in millimetres, as it is for the built-in glyphs.
 
 ```{r}
 #| echo: false
-vg(p, "svg-markers-constant")
+p
 ```
 
 ## One icon per level
@@ -64,7 +64,12 @@ p2 <- vplot(cars, width = 7, height = 4.4) |>
 
 ```{r}
 #| echo: false
-vg(p2, "svg-markers-mapped")
+p2
+```
+
+```{r}
+#| include: false
+thumb(p2, "svg-markers-mapped")
 ```
 
 A `values` entry may also be a path to a `.svg` file, which is the practical route

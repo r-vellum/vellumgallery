@@ -2,6 +2,7 @@
 title: "Neon glow and gradient fill"
 description: "A high-contrast cyberpunk theme with a glowing line and a gradient area fill."
 categories: [Effects]
+image: figs/cyberpunk.png
 ---
 
 ```{r}
@@ -35,7 +36,12 @@ p <- vplot(area) |>
 
 ```{r}
 #| echo: false
-vg(p, "cyberpunk")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "cyberpunk")
 ```
 
 ## Text glows too
@@ -65,7 +71,7 @@ p2 <- vplot(area, width = 7, height = 4) |>
 
 ```{r}
 #| echo: false
-vg(p2, "cyberpunk-text")
+p2
 ```
 
 A *sharp* `outline()` still needs a glyph outline the text primitive cannot stroke,

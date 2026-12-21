@@ -30,7 +30,12 @@ p <- vwaffle(aboard, category = Class, value = Freq, width = 5.5, height = 4.4) 
 
 ```{r}
 #| echo: false
-vg(p, "waffle")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "waffle")
 ```
 
 Cells fill column by column from the bottom left, so a full column is a tenth of
@@ -48,7 +53,7 @@ p2 <- vwaffle(survived, category = Class, value = Freq, width = 5.5, height = 4.
 
 ```{r}
 #| echo: false
-vg(p2, "waffle-survivors")
+p2
 ```
 
 First class goes from 15 cells to 28 and crew from 40 down to 30. The two grids are the
@@ -100,7 +105,7 @@ p3 <- vwaffle(aboard, category = Class, value = Freq, n_cells = 25, rows = 5,
 
 ```{r}
 #| echo: false
-vg(p3, "waffle-50")
+p3
 ```
 
 Leave `value` out and each row of the data counts once, so an un-aggregated table works
@@ -115,7 +120,7 @@ p4 <- vwaffle(peng, category = species, rows = 10, width = 5.5, height = 4.4) |>
 
 ```{r}
 #| echo: false
-vg(p4, "waffle-sketch")
+p4
 ```
 
 Under `theme_sketch()` the cells get drawn as hachured squares, which suits a chart

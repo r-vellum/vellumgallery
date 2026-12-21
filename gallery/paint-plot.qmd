@@ -61,7 +61,12 @@ p <- vplot(adelie) |>
 
 ```{r}
 #| echo: false
-vg(p, "paint-plot")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "paint-plot")
 ```
 
 The colour-matched peak labels stand in for a legend, since the fills are

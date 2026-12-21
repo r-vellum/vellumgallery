@@ -1,16 +1,28 @@
 # Shared setup for every gallery page.
 #
-# Plots are rendered to a PNG with render_plot() and embedded with
-# include_graphics(), rather than relying on knitr's auto-print. The vellum
-# backend rejects the integer dpi that knitr's graphics device reports, so we
-# keep rendering off that device entirely. render_plot() uses the plot spec's
-# own (double) dpi/size instead.
+# Pages print their plots. In HTML, vellumplot knits a plot to an inline SVG
+# (vector, selectable text), which is what a reader's own Quarto or R Markdown
+# document shows, so the gallery shows the same.
 suppressMessages(library(vellumplot))
 
 # Jitter, sina, sketch wobble and simulated data draw random numbers; seed every
 # page so a re-render reproduces the same figures instead of reshuffling them.
 set.seed(20261118)
 
+# The gallery index shows a picture of each page on its card, and a listing
+# reads that from the page's `image:` field, which has to name an image file
+# (an inline SVG is not one). thumb() writes that file: a small PNG of the
+# page's lead plot, not shown on the page itself. Call it in an
+# `include: false` chunk.
+thumb <- function(p, name, dpi = 72) {
+  dir.create("figs", showWarnings = FALSE)
+  f <- file.path("figs", paste0(name, ".png"))
+  render_plot(p, f, dpi = dpi)
+  invisible(f)
+}
+
+# A plot embedded as a PNG file instead of an inline SVG. Only for the few
+# pages that need a raster on the page (see the README).
 vg <- function(p, name, dpi = 150) {
   dir.create("figs", showWarnings = FALSE)
   f <- file.path("figs", paste0(name, ".png"))

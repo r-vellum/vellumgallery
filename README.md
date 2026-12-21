@@ -21,7 +21,7 @@ about.qmd            What vellum is and how the pieces fit together
 gallery/
   index.qmd          A filterable grid listing of every example
   *.qmd              One example per file (code + rendered result)
-  _helper.R          Shared setup: renders a plot spec to PNG and embeds it
+  _helper.R          Shared setup: seeds the page, writes card thumbnails
 theme/vellum.scss    The parchment theme (matches the pkgdown sites)
 includes/head.html   Google fonts + theme-color
 assets/              Hex logos and favicon
@@ -59,8 +59,29 @@ or `figs/`). If you forget, the deployed site will keep showing the old output.
 
 ## Notes
 
-- Plots are rendered with `render_plot()` and embedded with `include_graphics()`
-  rather than knitr's auto-print, because the vellum backend rejects the integer
-  dpi that knitr's graphics device reports. See `gallery/_helper.R`.
+- Pages print their plots, as a reader's own document would. In HTML,
+  vellumplot knits a plot to an inline SVG, so the figure is vector, its text
+  is selectable, and no image file is written.
+- The gallery index reads each card's picture from the page's `image:` field,
+  which must name an image file. `thumb(p, name)` in `gallery/_helper.R`
+  writes a small PNG of the page's lead plot to `gallery/figs/` for it, from an
+  `include: false` chunk.
+- `vg(p, name)` embeds a plot as a PNG instead. It is kept only where a page
+  needs one:
+  - `brand-themes.qmd`: the brands' Google fonts are fetched for the R session;
+    an inline SVG would ask the reader's browser for fonts it does not have.
+  - `model-diagnostics.qmd` and `network-bundle.qmd`: the filled 2-D densities
+    and the 2,682 bundled edges make an inline SVG of about 8 MB and 2 MB.
+  - `bivariate-germany.qmd` and `overview-detail.qmd`: they are compositions
+    with hand-written alt text, which `labs(alt = )` cannot yet set on a
+    composition; `vg()` carries it as the image's `fig-alt`.
+  - `from-ggplot2.qmd`: the vellumplot figure sits next to ggplot2's PNG, so
+    both are PNGs at the same resolution.
+- `plot-lint.qmd` shows `render_plot(cvd = )`, whose colour-vision simulation
+  is raster only, so those two figures are PNGs.
+- Pages about the vellum backend (`strokes.qmd`, `paint-model.qmd`,
+  `three-formats.qmd`, `retained-editing.qmd`) draw a `vl_scene()`, which has no
+  knitr print method, so they still `render()` a file and embed it. Animations,
+  widget previews and the story pages' pre-rendered images are files too.
 - Interactive examples use `vellumwidget::as_widget()`; the widgets are
   self-contained and need no server.

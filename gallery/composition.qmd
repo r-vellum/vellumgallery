@@ -2,6 +2,7 @@
 title: "Composing plots"
 description: "Arrange several independent plots into one figure with a patchwork-style design string."
 categories: [Composition]
+image: figs/composition.png
 ---
 
 ```{r}
@@ -34,5 +35,10 @@ p <- concat(
 
 ```{r}
 #| echo: false
-vg(p, "composition")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "composition")
 ```

@@ -52,7 +52,12 @@ faceted <- vplot(mtcars, width = 7, height = 4.4) |>
 
 ```{r}
 #| echo: false
-vg(faceted, "documents")
+faceted
+```
+
+```{r}
+#| include: false
+thumb(faceted, "documents")
 ```
 
 ```{r}

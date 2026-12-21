@@ -2,6 +2,7 @@
 title: "Hierarchy diagrams"
 description: "One tree drawn four ways from the same parent list: sunburst, treemap, circle-pack, and icicle, switched with a single argument."
 categories: [Hierarchies]
+image: figs/hierarchy-sunburst.png
 ---
 
 ```{r}
@@ -41,10 +42,12 @@ prints its total there.
 
 ```{r}
 #| echo: false
-vg(
-  vhierarchy(budget, id, parent, value, show_values = TRUE, root_label = TRUE),
-  "hierarchy-sunburst"
-)
+vhierarchy(budget, id, parent, value, show_values = TRUE, root_label = TRUE)
+```
+
+```{r}
+#| include: false
+thumb(vhierarchy(budget, id, parent, value, show_values = TRUE, root_label = TRUE), "hierarchy-sunburst")
 ```
 
 `type = "treemap"` packs the tree into nested rectangles sized by value, using a
@@ -54,10 +57,7 @@ children.
 
 ```{r}
 #| echo: false
-vg(
-  vhierarchy(budget, id, parent, value, type = "treemap", show_values = TRUE),
-  "hierarchy-treemap"
-)
+vhierarchy(budget, id, parent, value, type = "treemap", show_values = TRUE)
 ```
 
 `type = "circlepack"` nests circles instead of rectangles. A leaf's radius grows
@@ -66,10 +66,7 @@ encloses its children.
 
 ```{r}
 #| echo: false
-vg(
-  vhierarchy(budget, id, parent, value, type = "circlepack", show_values = TRUE),
-  "hierarchy-circlepack"
-)
+vhierarchy(budget, id, parent, value, type = "circlepack", show_values = TRUE)
 ```
 
 `type = "icicle"` is the rectangular twin of the sunburst: depth becomes a stack
@@ -78,8 +75,5 @@ or right.
 
 ```{r}
 #| echo: false
-vg(
-  vhierarchy(budget, id, parent, value, type = "icicle", flow = "right"),
-  "hierarchy-icicle"
-)
+vhierarchy(budget, id, parent, value, type = "icicle", flow = "right")
 ```

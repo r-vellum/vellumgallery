@@ -2,6 +2,7 @@
 title: "Edge bundling"
 description: "Bundled edge routing collapses 2,682 US flight routes into a few legible trunks."
 categories: [Networks]
+image: figs/network-bundle.png
 ---
 
 ```{r}

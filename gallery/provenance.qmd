@@ -29,7 +29,12 @@ p <- vplot(mtcars, width = 6.5, height = 4) |>
 
 ```{r}
 #| echo: false
-vg(p, "provenance")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "provenance")
 ```
 
 `plot_manifest()` returns that fingerprint: a hash of the input data (sensitive to

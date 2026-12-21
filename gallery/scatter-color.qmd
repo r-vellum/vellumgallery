@@ -2,6 +2,7 @@
 title: "Scatter with a continuous colour legend"
 description: "A point mark encoding a third variable to colour, with a trained continuous scale and guide."
 categories: [Basics]
+image: figs/scatter-color.png
 ---
 
 ```{r}
@@ -21,7 +22,12 @@ p <- vplot(mtcars) |>
 
 ```{r}
 #| echo: false
-vg(p, "scatter-color")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "scatter-color")
 ```
 
 ## Squishing the outliers into the scale
@@ -46,5 +52,5 @@ p_squish <- vplot(mtcars) |>
 
 ```{r}
 #| echo: false
-vg(p_squish, "scatter-color-squish")
+p_squish
 ```

@@ -2,6 +2,7 @@
 title: "Bar chart with a count stat"
 description: "A bar mark that counts rows per category: the count stat, used when no y is supplied."
 categories: [Basics]
+image: figs/bars.png
 ---
 
 ```{r}
@@ -21,5 +22,10 @@ p <- vplot(peng) |>
 
 ```{r}
 #| echo: false
-vg(p, "bars")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "bars")
 ```

@@ -2,6 +2,7 @@
 title: "Boxplots and violins"
 description: "Two views of the same grouped distribution: a boxplot and a violin, side by side."
 categories: [Statistical]
+image: figs/boxplot-violin.png
 ---
 
 ```{r}
@@ -28,7 +29,12 @@ p <- hconcat(box, vio)
 
 ```{r}
 #| echo: false
-vg(p, "boxplot-violin")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "boxplot-violin")
 ```
 
 ## Horizontal boxes and violins
@@ -51,7 +57,7 @@ p_h <- hconcat(hbox, hvio)
 
 ```{r}
 #| echo: false
-vg(p_h, "boxplot-violin-horizontal")
+p_h
 ```
 
 ## Means with confidence intervals
@@ -73,5 +79,5 @@ p_sum <- vplot(mtcars) |>
 
 ```{r}
 #| echo: false
-vg(p_sum, "boxplot-violin-summary")
+p_sum
 ```

@@ -2,6 +2,7 @@
 title: "Dendrogram"
 description: "A hierarchical clustering drawn straight from hclust(), cut into coloured groups."
 categories: [Hierarchies]
+image: figs/dendrogram-cut.png
 ---
 
 ```{r}
@@ -24,7 +25,12 @@ p <- vdendrogram(hc, k = 4)
 
 ```{r}
 #| echo: false
-vg(p, "dendrogram-cut", dpi = 150)
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "dendrogram-cut")
 ```
 
 With 32 leaves the labels are tight along the bottom. `direction = "right"`
@@ -37,7 +43,7 @@ p <- vdendrogram(hc, k = 4, direction = "right")
 
 ```{r}
 #| echo: false
-vg(p, "dendrogram-right", dpi = 150)
+p
 ```
 
 For finer control, skip the preset. `vgraph()` takes the clustering directly, and

@@ -31,7 +31,7 @@ p <- vplot(aq, width = 8.4, height = 3.4) |>
 
 ```{r}
 #| echo: false
-vg(p, "colour-steps-swatches")
+p
 ```
 
 Five boxes, each labelled `[a, b)`, and the reader parses six numbers out of five
@@ -46,7 +46,12 @@ p2 <- p |> guides(fill = guide_coloursteps())
 
 ```{r}
 #| echo: false
-vg(p2, "colour-steps")
+p2
+```
+
+```{r}
+#| include: false
+thumb(p2, "colour-steps")
 ```
 
 Six numbers, five bands, no brackets, and the sequence reads as a sequence because the
@@ -71,7 +76,7 @@ p3 <- vplot(aq, width = 8.4, height = 3.4) |>
 
 ```{r}
 #| echo: false
-vg(p3, "colour-steps-equal")
+p3
 ```
 
 The labels are evenly spaced now (56, 64.2, 72.4, 80.6, 88.8, 97) and the summer has lost
@@ -94,7 +99,7 @@ p4 <- vplot(aq, width = 8.4, height = 3.4) |>
 
 ```{r}
 #| echo: false
-vg(p4, "colour-steps-jenks")
+p4
 ```
 
 `reverse` flips the order of the classes, and `label.position` moves the numbers to the

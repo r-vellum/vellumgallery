@@ -24,7 +24,12 @@ p <- vplot(mtcars, width = 6.5, height = 4) |>
 
 ```{r}
 #| echo: false
-vg(p, "spec-as-data")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "spec-as-data")
 ```
 
 `summary()` reports the structure without drawing anything:

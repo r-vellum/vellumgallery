@@ -60,7 +60,12 @@ p <- vplot_from_spec(spec, data = peng)
 
 ```{r}
 #| echo: false
-vg(p, "agent-specs")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "agent-specs")
 ```
 
 `vplot_from_spec()` validates every referenced field against the data and dry-runs the
@@ -90,6 +95,12 @@ hand. Start one server, hand it a handshake and three tool calls on stdin, and r
 replies back off stdout:
 
 ```{r}
+#| include: false
+# The server refuses to overwrite a file it did not write itself.
+unlink("figs/agent-specs-mcp.png")
+```
+
+```{r}
 csv <- file.path(tempdir(), "penguins.csv")
 write.csv(peng, csv, row.names = FALSE)
 
@@ -104,15 +115,17 @@ call <- function(id, name, arguments) {
 session <- c(
   req(1, "initialize"),
   req(2, "tools/list"),
-  call(3, "list_fields", list(data_path = csv)),
-  call(4, "render_spec", list(spec = spec, data_path = csv,
-                              out_path = "figs/agent-specs-mcp.png")),
+  call(3, "list_fields", list(data_path = "penguins.csv")),
+  call(4, "render_spec", list(spec = spec, data_path = "penguins.csv",
+                              out_path = "agent-specs-mcp.png")),
   call(5, "render_spec", list(spec = sub("body_mass", "mass", spec, fixed = TRUE),
-                              data_path = csv))
+                              data_path = "penguins.csv"))
 )
 
-out <- system2("Rscript", c("-e", shQuote("vellumplot::mcp_serve()")),
-               input = session, stdout = TRUE)
+# The server reads data only from `data_dir` and writes figures only into
+# `out_dir`; paths in a request are relative to those.
+serve <- sprintf('vellumplot::mcp_serve(out_dir = "figs", data_dir = "%s")', tempdir())
+out <- system2("Rscript", c("-e", shQuote(serve)), input = session, stdout = TRUE)
 replies <- lapply(out, jsonlite::fromJSON, simplifyVector = FALSE)
 
 length(replies)
@@ -122,10 +135,13 @@ vapply(replies[[2]]$result$tools, `[[`, character(1), "name")
 
 Five requests, five replies, one process. Request 3 is `list_fields`, which hands back
 the same table `spec_fields()` printed above, this time as JSON. Request 4 renders, and
-reports where it put the file:
+reports where it put the file: an absolute path inside the server's `out_dir`, shown
+here by its file name only.
 
 ```{r}
-cat(replies[[4]]$result$content[[1]]$text)
+rendered <- jsonlite::fromJSON(replies[[4]]$result$content[[1]]$text)
+rendered$ok
+basename(rendered$path)
 ```
 
 ```{r}
@@ -148,19 +164,22 @@ That `hint` is what turns a retry into a fix instead of another guess.
 ## Which rows drew this element
 
 The other half of an agent's problem is reading a figure back. `provenance_join()`
-compiles the plot once and returns one row per drawn element, carrying both the source
-rows that produced it and where it landed in device pixels:
+compiles the plot once and maps what it drew back to the data. By default it returns
+one row per emitted grob, and a colour-mapped scatter is a single grob, so that row
+covers every point. `level = "element"` gives one row per drawn element instead,
+carrying both the source rows that produced it and where it landed in device pixels:
 
 ```{r}
-pj <- provenance_join(p)
-pj[, c("id", "layer", "mark", "x", "y", "w", "h", "n_rows")]
+pj <- provenance_join(p, level = "element")
+nrow(pj)
+head(pj[, c("id", "layer", "mark", "x", "y", "w", "h", "n_rows")], 4)
 ```
 
-The scatter draws as three grobs, one per species, so each row here covers a whole
-group and its bounding box. `rows` is a list column of indices back into the data:
+One row per penguin, each with its own box. `rows` is a list column of indices back
+into the data:
 
 ```{r}
-head(peng[pj$rows[[3]], c("species", "flipper_len", "body_mass")], 4)
+peng[pj$rows[[3]], c("species", "flipper_len", "body_mass")]
 ```
 
 Given a pixel, the boxes say which element was hit and the indices say what it means,

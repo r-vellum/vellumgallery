@@ -35,7 +35,7 @@ bad <- vplot(d, width = 7, height = 4.4) |>
 
 ```{r}
 #| echo: false
-vg(bad, "lint-bad")
+bad
 ```
 
 `plot_lint()` compiles it and says what is wrong, most severe first:
@@ -79,7 +79,12 @@ plot_lint(good)
 
 ```{r}
 #| echo: false
-vg(good, "lint-fixed")
+good
+```
+
+```{r}
+#| include: false
+thumb(good, "lint-fixed")
 ```
 
 ## The engine's own rules

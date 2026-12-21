@@ -2,6 +2,7 @@
 title: "Density curve"
 description: "A kernel density estimate as a filled area, with an adjustable bandwidth."
 categories: [Statistical]
+image: figs/density.png
 ---
 
 ```{r}
@@ -20,7 +21,12 @@ p <- vplot(faithful) |>
 
 ```{r}
 #| echo: false
-vg(p, "density")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "density")
 ```
 
 ## Histograms and frequency polygons
@@ -39,7 +45,7 @@ p_hist <- vplot(faithful) |>
 
 ```{r}
 #| echo: false
-vg(p_hist, "density-histogram")
+p_hist
 ```
 
 `mark_freqpoly()` takes the same binning arguments and joins the bin counts
@@ -58,5 +64,5 @@ p_poly <- vplot(peng) |>
 
 ```{r}
 #| echo: false
-vg(p_poly, "density-freqpoly")
+p_poly
 ```
