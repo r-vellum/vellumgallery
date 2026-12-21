@@ -1,0 +1,54 @@
+---
+title: "Step lines"
+description: "mark_step() draws a line that holds each value until the next one, the right shape for counts, prices and anything else that changes in jumps."
+categories: [Basics]
+image: figs/step-lines.png
+---
+
+```{r}
+#| include: false
+source("_helper.R")
+```
+
+A line chart implies that the value moved smoothly between two observations. For a
+quantity that jumps, such as an interest rate, a queue length or a running count,
+`mark_step()` is the honest shape: it holds each value until the next observation,
+then steps.
+
+```{r}
+set.seed(1)
+arrivals <- data.frame(minute = 0:30, queue = cumsum(c(0, rpois(30, 1.1) - 1)))
+arrivals$queue <- pmax(arrivals$queue, 0)
+
+p <- vplot(arrivals, width = 7, height = 3.5) |>
+  mark_step(x = minute, y = queue, color = "#6b4f2c", linewidth = 0.8) |>
+  mark_point(x = minute, y = queue, size = 1.6, color = "#6b4f2c") |>
+  labs(title = "People waiting, minute by minute", x = "minute", y = "queue")
+p
+```
+
+```{r}
+#| include: false
+dir.create("figs", showWarnings = FALSE)
+render_plot(p, "figs/step-lines.png", dpi = 72)
+```
+
+`direction` says where the step happens. `"hv"` (the default) moves across, then up
+or down, so each value holds until the next observation. `"vh"` steps first, so each
+value applies from the observation before it.
+
+```{r}
+two <- rbind(
+  transform(arrivals[1:12, ], direction = "hv"),
+  transform(arrivals[1:12, ], direction = "vh")
+)
+
+vplot(two, width = 7, height = 3) |>
+  mark_point(x = minute, y = queue, size = 1.4, color = "grey50") |>
+  mark_step(data = two[two$direction == "hv", ], x = minute, y = queue,
+            direction = "hv", color = "#6b4f2c") |>
+  mark_step(data = two[two$direction == "vh", ], x = minute, y = queue,
+            direction = "vh", color = "#6b4f2c") |>
+  facet_wrap(~direction) |>
+  labs(x = "minute", y = "queue")
+```
