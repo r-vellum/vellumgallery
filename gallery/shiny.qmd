@@ -1,0 +1,105 @@
+---
+title: "A plot in a Shiny app"
+description: "renderVellumwidget() puts a widget in an app, input$plot_selected reads back what the user picked, and vellumwidget_proxy() with vw_filter() and vw_select() changes the widget from the server without redrawing it."
+categories: [Interactive]
+image: figs/shiny-app.png
+---
+
+A vellumwidget widget is interactive on its own, with no server. In a
+[Shiny](https://shiny.posit.co/) app it also talks to one, in both directions: the
+server reads what the user selected, clicked or brushed as ordinary reactive inputs,
+and it can change the selection, filter or zoom of a widget already on the page
+without rendering it again.
+
+Everything is keyed by the mark's `data_id`. Give each row a key, and the keys the
+widget reports are the keys the server sends back.
+
+```{r}
+#| eval: false
+library(shiny)
+library(vellumplot)
+library(vellumwidget)
+
+peng <- na.omit(datasets::penguins)
+peng$id <- paste0("p", seq_len(nrow(peng)))
+
+p <- vplot(peng, width = 7, height = 4.5) |>
+  mark_point(x = flipper_len, y = body_mass, color = species,
+             data_id = id, tooltip = species) |>
+  labs(x = "flipper length (mm)", y = "body mass (g)", color = NULL)
+
+ui <- fluidPage(
+  titlePanel("Palmer penguins"),
+  sidebarLayout(
+    sidebarPanel(
+      width = 3,
+      selectInput("island", "Island", c("All islands", levels(peng$island))),
+      actionButton("heaviest", "Select the ten heaviest"),
+      actionButton("clear", "Clear selection")
+    ),
+    mainPanel(
+      width = 9,
+      vellumwidgetOutput("plot", height = "420px"),
+      tableOutput("picked")
+    )
+  )
+)
+
+server <- function(input, output, session) {
+  # Rendered once: the controls below change the widget through its proxy.
+  output$plot <- renderVellumwidget(as_widget(p))
+
+  observeEvent(input$island, {
+    proxy <- vellumwidget_proxy("plot")
+    if (input$island == "All islands") {
+      vw_clear_filter(proxy)
+    } else {
+      vw_filter(proxy, peng$id[peng$island == input$island])
+    }
+  })
+
+  observeEvent(input$heaviest, {
+    vellumwidget_proxy("plot") |>
+      vw_select(peng$id[order(-peng$body_mass)][1:10])
+  })
+
+  observeEvent(input$clear, {
+    vellumwidget_proxy("plot") |> vw_clear_selection()
+  })
+
+  # What the user (or the server) selected, read back by key.
+  output$picked <- renderTable({
+    rows <- peng[peng$id %in% input$plot_selected, ]
+    rows[, c("species", "island", "sex", "flipper_len", "body_mass")]
+  })
+}
+
+shinyApp(ui, server)
+```
+
+This is the app after choosing Biscoe in the island menu and clicking *Select the
+ten heaviest*. The filter hides the penguins from the other islands, the ten
+heaviest are outlined, and the table lists them, read back from
+`input$plot_selected`.
+
+![The app after filtering to Biscoe and selecting the ten heaviest penguins](figs/shiny-app.png){fig-alt="A Shiny app titled Palmer penguins: a sidebar with an island menu set to Biscoe and two buttons, a scatter plot of body mass against flipper length showing only Biscoe's Adelie and Gentoo penguins with the ten heaviest outlined, and a table of those ten penguins below"}
+
+The picture is a screenshot of the app running locally (taken with
+[chromote](https://rstudio.github.io/chromote/)); this site is static, so there is
+no live app on the page.
+
+## Both directions
+
+- **Widget to server.** `vellumwidgetOutput("plot")` reports `input$plot_selected`
+  (the selected keys), `input$plot_click`, `input$plot_hover`, `input$plot_brush` and
+  `input$plot_zoom`. A selection made by `vw_select()` comes back through
+  `input$plot_selected` too, which is why one `renderTable()` serves clicks, brushes
+  and the button alike.
+- **Server to widget.** `vellumwidget_proxy("plot")` is a handle to the widget on the
+  page. `vw_select()`, `vw_filter()` and `vw_zoom()` each send one message to the
+  browser, and their `vw_clear_*()` / `vw_reset_zoom()` partners undo them. The plot
+  is not rendered again, so the reader's pan and zoom survive.
+
+The [Shiny article](https://r-vellum.github.io/vellumwidget/articles/shiny.html) in
+vellumwidget lists every input and what it carries. To use a widget without a server,
+see [Interactive widget](interactive.qmd) and [Linked views with crosstalk](crosstalk.qmd).
