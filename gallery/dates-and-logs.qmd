@@ -1,0 +1,73 @@
+---
+title: "Date axes, log scales and a second axis"
+description: "scale_x_date() with date_breaks and date_labels, scale_x_log10() and scale_y_log10() for data that spans decades, and dup_axis() or sec_axis() to repeat an axis or show it in other units."
+categories: [Basics]
+image: figs/dates-and-logs.png
+---
+
+```{r}
+#| include: false
+source("_helper.R")
+```
+
+Three axis jobs that come up in nearly every report, written the way ggplot2 writes
+them.
+
+## Dates
+
+A `Date` column gets a date scale on its own. `scale_x_date()` sets the spacing of
+the breaks in calendar units (`date_breaks = "10 years"`, `"3 months"`, `"2 weeks"`)
+and their format with `strftime()` codes (`date_labels = "%Y"`, `"%b %Y"`).
+
+```{r}
+ue <- ggplot2::economics
+
+p <- vplot(ue, width = 7, height = 3.5) |>
+  mark_line(x = date, y = unemploy / 1000, color = "#6b4f2c") |>
+  scale_x_date(date_breaks = "10 years", date_labels = "%Y") |>
+  labs(title = "Unemployed people in the US, 1967 to 2015",
+       x = NULL, y = "millions")
+p
+```
+
+```{r}
+#| include: false
+dir.create("figs", showWarnings = FALSE)
+render_plot(p, "figs/dates-and-logs.png", dpi = 72)
+```
+
+`scale_x_datetime()` does the same for `POSIXct` times.
+
+## Log scales
+
+Body masses of mammals run from a few grams to several tonnes. On a linear axis
+every animal but the elephants sits in one corner; on log axes the power law
+relating brain to body mass is a straight line.
+
+```{r}
+mammals <- MASS::mammals
+
+p_log <- vplot(mammals, width = 6, height = 4.5) |>
+  mark_point(x = body, y = brain, color = "#6b4f2c") |>
+  mark_smooth(x = body, y = brain, method = "lm", se = FALSE) |>
+  scale_x_log10() |>
+  scale_y_log10() |>
+  labs(title = "Brain mass against body mass, 62 mammals",
+       x = "body mass (kg)", y = "brain mass (g)")
+p_log
+```
+
+The scale transforms the data before the statistics run, so `mark_smooth()` fits
+its line on the log scale, as ggplot2's does.
+
+## A second axis
+
+`dup_axis()` repeats an axis on the opposite side, which helps a wide chart read
+from either edge. `sec_axis()` shows the same positions in other units through a
+formula.
+
+```{r}
+p_log |>
+  scale_y_log10(sec.axis = sec_axis(~ . / 453.6, name = "brain mass (lb)")) |>
+  scale_x_log10(sec.axis = dup_axis())
+```
