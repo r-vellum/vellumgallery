@@ -1,0 +1,101 @@
+---
+title: "Editable PowerPoint slides"
+description: "render_plot() writes a plot to a .pptx slide, pptx_pages() writes a deck, and as_dml() puts a plot on an officer slide. Every mark is a shape and every label a text box you can retype."
+categories: [Backend, Basics]
+image: figs/powerpoint-officer.png
+---
+
+```{r}
+#| include: false
+source("_helper.R")
+dir.create("figs", showWarnings = FALSE)
+```
+
+A chart pasted into a deck as a picture is finished the moment it lands: nobody can
+fix a typo in the title or recolour one bar without going back to R. vellum writes
+PowerPoint as DrawingML instead, the slide's own drawing language. Each mark becomes
+a shape, each label a text box, and each panel a group you can ungroup, move or
+restyle in PowerPoint, Keynote or LibreOffice.
+
+```{r}
+peng <- na.omit(datasets::penguins)
+
+p <- vplot(peng, width = 10, height = 5.625) |>
+  mark_point(x = flipper_len, y = body_mass, color = species, alpha = 0.8) |>
+  mark_smooth(x = flipper_len, y = body_mass, color = species,
+              method = "lm", se = FALSE) |>
+  labs(title = "Bigger flippers, heavier penguins",
+       x = "flipper length (mm)", y = "body mass (g)", color = NULL)
+p
+```
+
+## One slide
+
+`render_plot()` picks the format from the file extension, so a `.pptx` path writes a
+one-slide presentation at the plot's size. No other package is needed.
+
+```{r}
+render_plot(p, "figs/powerpoint-one.pptx")
+```
+
+[Download the slide](figs/powerpoint-one.pptx){.btn .btn-primary .btn-sm download="penguins.pptx"}
+
+## A deck
+
+`vellum::pptx_pages()` takes a list of plots and writes one slide each. The deck has a
+single slide size, the largest plot's, and a smaller plot is centred on its slide.
+The file carries no timestamps or user name, so the same plots always give the same
+bytes.
+
+```{r}
+deck <- list(
+  p,
+  vplot(peng, width = 10, height = 5.625) |>
+    mark_boxplot(x = species, y = bill_len, fill = species) |>
+    labs(title = "Bill length by species", x = NULL, y = "bill length (mm)"),
+  vplot(peng, width = 10, height = 5.625) |>
+    mark_bar(x = island, fill = species) |>
+    labs(title = "Where each species was sampled", x = NULL, fill = NULL)
+)
+vellum::pptx_pages(deck, "figs/powerpoint-deck.pptx", title = "Palmer penguins")
+```
+
+[Download the three-slide deck](figs/powerpoint-deck.pptx){.btn .btn-primary .btn-sm download="penguins-deck.pptx"}
+
+## Into an existing deck with officer
+
+Most decks start from a template with a title placeholder and a house style. The
+[officer](https://davidgohel.github.io/officer/) package handles the deck, and
+`vellum::as_dml()` wraps the plot so `officer::ph_with()` can place it. The plot is
+laid out again at the size of the placeholder, so its text keeps its point size
+instead of being stretched to fit.
+
+```{r}
+doc <- officer::read_pptx() # or read_pptx("house-template.pptx")
+doc <- officer::add_slide(doc, layout = "Title and Content", master = "Office Theme")
+doc <- officer::ph_with(doc, "Bigger flippers, heavier penguins",
+                        location = officer::ph_location_type("title"))
+doc <- officer::ph_with(doc, vellum::as_dml(labs(p, title = NULL)),
+                        location = officer::ph_location_type("body"))
+print(doc, target = tempfile(fileext = ".pptx"))
+```
+
+This is that slide opened in LibreOffice Impress. The title is the template's
+placeholder; the axis labels, legend entries and tick labels are text boxes, and the
+points and fitted lines are shapes inside a group per panel.
+
+![The officer slide in LibreOffice Impress: the template's title placeholder above the penguin scatter plot, whose points, lines and labels are editable shapes](figs/powerpoint-officer.png){fig-alt="A 4:3 PowerPoint slide with the title 'Bigger flippers, heavier penguins' in the template's title placeholder, above a scatter plot of penguin body mass against flipper length with a fitted line per species and a legend on the right"}
+
+The picture is the one step not done when the page renders: LibreOffice converted the
+saved deck to PDF (`soffice --headless --convert-to pdf`) and `pdftoppm` turned the
+page into a PNG.
+
+## What does not survive
+
+DrawingML has no clipping, blend modes, masks or group opacity. vellum cuts clipped
+geometry in advance and folds simple opacity into the colours. A blend mode, mask or
+blur becomes a picture of the region it covers, with a warning, so the slide still
+looks right but that part is no longer editable. Fonts are not embedded: a machine
+without the font substitutes another. `text = "outline"` writes glyph outlines
+instead, identical everywhere but no longer editable as text. `?vellum::as_dml` has
+the details.
