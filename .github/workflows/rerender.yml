@@ -16,6 +16,12 @@ name: Re-render
 # token and no stored git credentials, and hands its output over as an
 # artifact; only `pull-request`, which runs no package or page code, can write.
 #
+# Run on any other branch (`gh workflow run rerender.yml --ref <branch>`), the
+# job renders that branch's pages and uploads the output as the
+# `rerender-output` artifact without opening a pull request, so a branch that
+# edits a page can take its Linux-rendered _freeze/ entry from there
+# (`gh run download <run-id> -n rerender-output`).
+#
 # Opening the pull request with the default GITHUB_TOKEN needs the repository
 # setting "Allow GitHub Actions to create and approve pull requests"
 # (Settings > Actions > General). Without it the refreshed branch is still
@@ -206,6 +212,7 @@ jobs:
           cp "$out/failed.txt" "$RUNNER_TEMP/" 2>/dev/null || : > "$RUNNER_TEMP/failed.txt"
 
       - name: Open or update the pull request
+        if: github.ref == 'refs/heads/main'
         uses: peter-evans/create-pull-request@v7
         with:
           branch: rerender/weekly
