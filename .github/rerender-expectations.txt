@@ -1,0 +1,32 @@
+# What the re-render (.github/workflows/rerender.yml) expects to see in a
+# page's output. A page can render without an R error and still show a broken
+# result: a chunk marked `error: true` may show a different error than the one
+# the prose explains, and an error a page prints as data (a JSON reply, say)
+# raises nothing at all. A page that misses one of its expectations fails the
+# run and keeps its old output.
+#
+# One check per line:
+#
+#   <page> <require|forbid> <extended regular expression>
+#
+# The expression is matched line by line against the page's executed markdown
+# as Quarto freezes it: prose, code, and chunk output with its "#> " prefix.
+# `require` fails when no line matches, `forbid` when any line does. An
+# expression with `\n` in it spans two consecutive lines instead, for an output
+# line that only means something after the code that printed it. A page of `*`
+# applies the check to every page.
+
+# The deliberate validation error names the misspelt field.
+gallery/agent-specs.qmd require ^#> ✖ Unknown field 'flipper_length'\.
+# The MCP session gets five replies, and render_spec succeeds and writes its
+# figure.
+gallery/agent-specs.qmd require ^#> \[1\] 5$
+gallery/agent-specs.qmd require ^rendered\$ok\n#> \[1\] TRUE$
+gallery/agent-specs.qmd require ^#> \[1\] "agent-specs-mcp\.png"$
+# The broken request comes back as a diagnostic about the renamed field.
+gallery/agent-specs.qmd require ^#>[[:space:]]+"message": "Unknown field 'mass'\.",
+
+# The deliberate serialization error is about the gradient fill.
+gallery/spec-as-data.qmd require ^#> ! Cannot serialize params\$fill\.
+# spec_diagnose() reports the misspelt field.
+gallery/spec-as-data.qmd require ^#> .*chr "Unknown field 'weihgt'\."
