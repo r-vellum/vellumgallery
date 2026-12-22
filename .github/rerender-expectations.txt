@@ -11,13 +11,17 @@
 #
 # The expression is matched line by line against the page's executed markdown
 # as Quarto freezes it: prose, code, and chunk output with its "#> " prefix.
-# `require` fails when no line matches, `forbid` when any line does. A page of
-# `*` applies the check to every page.
+# `require` fails when no line matches, `forbid` when any line does. An
+# expression with `\n` in it spans two consecutive lines instead, for an output
+# line that only means something after the code that printed it. A page of `*`
+# applies the check to every page.
 
 # The deliberate validation error names the misspelt field.
 gallery/agent-specs.qmd require ^#> ✖ Unknown field 'flipper_length'\.
-# The MCP session gets five replies, and render_spec writes its figure.
+# The MCP session gets five replies, and render_spec succeeds and writes its
+# figure.
 gallery/agent-specs.qmd require ^#> \[1\] 5$
+gallery/agent-specs.qmd require ^rendered\$ok\n#> \[1\] TRUE$
 gallery/agent-specs.qmd require ^#> \[1\] "agent-specs-mcp\.png"$
 # The broken request comes back as a diagnostic about the renamed field.
 gallery/agent-specs.qmd require ^#>[[:space:]]+"message": "Unknown field 'mass'\.",
