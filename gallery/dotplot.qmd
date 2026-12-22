@@ -1,6 +1,6 @@
 ---
 title: "Dot plots"
-description: "mark_dotplot() stacks one dot per observation in bins of width binwidth, a histogram that still shows every value, drawn as ggplot2's geom_dotplot() draws it."
+description: "mark_dotplot() stacks one dot per observation, a histogram that still shows every value, binned and drawn as ggplot2's geom_dotplot()."
 categories: [Basics, Statistical]
 image: figs/dotplot.png
 ---
@@ -11,14 +11,19 @@ source("_helper.R")
 ```
 
 A histogram turns a sample into bars and hides how many values made each one. For a
-small sample, `mark_dotplot()` keeps every observation: it bins `x` and stacks one
-dot per value in its bin. The dots are `binwidth` wide in data units, so the dots of
-a stack touch and a stack's height counts its values. As in ggplot2's
-`geom_dotplot()`, the y axis carries no meaning of its own and runs from 0 to 1.
+small sample, `mark_dotplot()` keeps every observation: it stacks one dot per value.
+As in ggplot2's `geom_dotplot()`, the bins come from the data rather than a fixed
+grid: each bin starts at a value, takes in the values up to `binwidth` above it, and
+sits at the middle of what it took in. A dot is one bin wide, so the dots of a stack
+touch and the height of a stack counts its values.
+
+The y axis runs from 0 to 1 and measures nothing, since a stack's height depends on
+the dot size and the plot's shape. Hide it:
 
 ```{r}
 p <- vplot(mtcars, width = 7, height = 3.6) |>
   mark_dotplot(x = mpg, binwidth = 1.5, fill = "#6b4f2c") |>
+  scale_y_continuous(breaks = NULL) |>
   labs(title = "Fuel economy of 32 cars", x = "miles per gallon", y = NULL)
 p
 ```
@@ -28,11 +33,12 @@ p
 thumb(p, "dotplot")
 ```
 
-`binwidth` sets both the bins and the dot size. Halve it and the same 32 cars spread
-over twice as many, smaller stacks:
+Map `fill` to a group and the groups share the stacks, each dot coloured by its own
+group:
 
 ```{r}
 vplot(mtcars, width = 7, height = 3.6) |>
-  mark_dotplot(x = mpg, binwidth = 0.75, fill = "#6b4f2c") |>
-  labs(x = "miles per gallon", y = NULL)
+  mark_dotplot(x = mpg, binwidth = 1.5, fill = factor(cyl)) |>
+  scale_y_continuous(breaks = NULL) |>
+  labs(x = "miles per gallon", y = NULL, fill = "cylinders")
 ```
