@@ -7,7 +7,8 @@ name: Re-render
 # page from scratch, and opens (or updates) a pull request with the refreshed
 # _freeze/ and gallery/figs/. Merging that pull request publishes the site.
 #
-# A page that fails to render, or renders an API error, keeps its old output
+# A page that fails to render, renders an API error, or misses one of its
+# expectations in .github/rerender-expectations.txt keeps its old output
 # (its _freeze/ entry and every file it wrote under gallery/figs/): it is listed
 # in the pull request and the job summary, and the workflow fails once the pull
 # request is up.
@@ -104,7 +105,9 @@ jobs:
       #
       # Chunks marked `error: true` show an error on purpose, so a page whose
       # call breaks for an API reason still renders; the rendered HTML is
-      # checked for the errors an API break produces.
+      # checked for the errors an API break produces. Errors that show only in
+      # what a page prints, such as an error inside a JSON reply, are caught by
+      # the page's expectations in .github/rerender-expectations.txt.
       #
       # gallery/figs/ is copied before each page, so a page that fails gets
       # back exactly the files it had, including ones it deleted or added.
@@ -113,6 +116,13 @@ jobs:
           pattern='could not find function|unused argument|is not an exported object|there is no package called'
           mapfile -t pages < <(quarto inspect | jq -r --arg root "$PWD/" '.files.input[] | ltrimstr($root)')
           echo "Rendering ${#pages[@]} pages"
+          # An expectation for a page that no longer renders would never run.
+          for target in $(grep -vE '^[[:space:]]*(#|$)' .github/rerender-expectations.txt | awk '$1 != "*" { print $1 }' | sort -u); do
+            if ! printf '%s\n' "${pages[@]}" | grep -qxF -- "$target"; then
+              echo "::error file=.github/rerender-expectations.txt::$target is not a page"
+              exit 1
+            fi
+          done
           : > failed.txt
           figs_before="$RUNNER_TEMP/figs-before"
           for page in "${pages[@]}"; do
@@ -129,6 +139,10 @@ jobs:
                 ok=false
                 echo "::error file=$page::$page shows an API error"
                 grep -ohE ".{0,80}($pattern).{0,80}" "$html" | head -n 3 || true
+              fi
+              if ! .github/check-expectations.sh "$page"; then
+                ok=false
+                echo "::error file=$page::$page misses an expectation in .github/rerender-expectations.txt"
               fi
             fi
             if $ok; then
@@ -151,7 +165,7 @@ jobs:
             cat versions.md
             echo
             if [ -s failed.txt ]; then
-              echo "These pages failed to render or show an API error, and keep their old output:"
+              echo "These pages failed to render, show an API error or miss an expectation, and keep their old output:"
               echo
               sed 's/.*/- `&`/' failed.txt
             else
