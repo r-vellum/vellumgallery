@@ -53,10 +53,11 @@ Rust, or vellum packages. It reuses the frozen output when it renders, then
 deploys `_site/` to GitHub Pages via the Pages Actions pipeline (Pages source:
 *GitHub Actions*).
 
-**This means: after editing a page, re-render it locally and commit its
-refreshed `_freeze/` entry** (and any changed images under
-`gallery/figs/` or `figs/`). A page whose source no longer matches its frozen
-output is executed by the publish workflow, which has no R and fails.
+**This means: a pull request that adds or edits a page must commit that
+page's refreshed `_freeze/` entry** (and any changed images under
+`gallery/figs/` or `figs/`), rendered on Linux as described below. A page
+whose source no longer matches its frozen output is executed by the publish
+workflow, which has no R and fails.
 
 The frozen output also ages as the vellum packages change. Every Monday the
 re-render workflow (`.github/workflows/rerender.yml`) installs the main branch
@@ -75,13 +76,25 @@ gallery's canonical output. A local render is a preview: fonts, the R version
 and the platform's maths library all show in the figures (a p-value, a text
 width, a lint finding). So:
 
-- Do not commit locally rendered `_freeze/` or `gallery/figs/` output for pages
-  your pull request does not add or change.
-- For a page it does add or change, commit your local render so the source and
-  its frozen output match, and say in the pull request that the next weekly
-  re-render replaces that output with the Linux one.
+- Never commit a local render of `_freeze/` or `gallery/figs/`.
+- For a page your branch adds or changes, get its output from a re-render of
+  the branch. Push the branch, then:
+
+  ```sh
+  gh workflow run rerender.yml --ref <branch>
+  gh run list --workflow rerender.yml --branch <branch> --limit 1   # run id
+  gh run watch <run-id>
+  gh run download <run-id> -n rerender-output -D /tmp/rerender
+  ```
+
+  On a branch other than main the workflow renders every page and uploads the
+  output, but opens no pull request. Copy only your pages'
+  `_freeze/gallery/<page>/` and their images under `gallery/figs/` from the
+  download into the branch, check that the `hash` in
+  `_freeze/gallery/<page>/execute-results/html.json` equals the `md5` of the
+  page's `.qmd`, and commit. Edit the page again and you need a new run.
 - Check a page under the Linux fonts before you claim something about its
-  output in the prose; the re-render pull request is where to look.
+  output in the prose; the re-render's output is where to look.
 
 ## Notes
 

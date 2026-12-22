@@ -16,10 +16,11 @@ name: Re-render
 # token and no stored git credentials, and hands its output over as an
 # artifact; only `pull-request`, which runs no package or page code, can write.
 #
-# Run on any other branch (`gh workflow run rerender.yml --ref <branch>`), the
-# job renders that branch's pages and uploads the output as the
-# `rerender-output` artifact without opening a pull request, so a branch that
-# edits a page can take its Linux-rendered _freeze/ entry from there
+# Run on any other branch (`gh workflow run rerender.yml --ref <branch>`), only
+# `render` runs: it renders that branch's pages, uploads the output as the
+# `rerender-output` artifact and fails if a page failed. No job gets a write
+# token and no pull request is opened, so a branch that edits a page can take
+# its Linux-rendered _freeze/ entry from there
 # (`gh run download <run-id> -n rerender-output`).
 #
 # Opening the pull request with the default GITHUB_TOKEN needs the repository
@@ -166,7 +167,16 @@ jobs:
             echo
             echo "Merging this pull request publishes the site."
           } > pr-body.md
-          cat pr-body.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            cat pr-body.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              sed '$d' pr-body.md
+              echo "This run is on \`$GITHUB_REF_NAME\`, not main, so no pull request is opened."
+              echo "Take a page's output from the \`rerender-output\` artifact:"
+              echo "\`gh run download $GITHUB_RUN_ID -n rerender-output\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Upload the output
         uses: actions/upload-artifact@v4
@@ -180,8 +190,19 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
+      # On main, `pull-request` reports failed pages once its pull request is
+      # up; elsewhere this job is the whole run.
+      - name: Fail if a page failed
+        if: github.ref != 'refs/heads/main'
+        run: |
+          if [ -s failed.txt ]; then
+            printf 'failed: %s\n' $(cat failed.txt)
+            exit 1
+          fi
+
   pull-request:
     needs: render
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -212,7 +233,6 @@ jobs:
           cp "$out/failed.txt" "$RUNNER_TEMP/" 2>/dev/null || : > "$RUNNER_TEMP/failed.txt"
 
       - name: Open or update the pull request
-        if: github.ref == 'refs/heads/main'
         uses: peter-evans/create-pull-request@v7
         with:
           branch: rerender/weekly
