@@ -1,0 +1,66 @@
+---
+title: "Viridis colour scales"
+description: "scale_color_viridis_d(), scale_fill_viridis_c() and scale_fill_viridis_b() draw viridisLite's perceptually uniform palettes, every option of them, for groups, gradients and bins."
+categories: [Basics]
+image: figs/viridis.png
+---
+
+```{r}
+#| include: false
+source("_helper.R")
+```
+
+The viridis palettes run from dark to light at an even pace, so a reader sees equal
+steps in the data as equal steps in colour, the order survives a greyscale print, and
+the common forms of colour blindness do not collapse neighbouring colours. vellumplot
+draws them from viridisLite, the same colours ggplot2's viridis scales use. Each scale
+takes viridisLite's `option`: `"viridis"` (the default), `"magma"`, `"inferno"`,
+`"plasma"`, `"cividis"`, `"rocket"` and `"mako"`, or the letters `"A"` to `"G"`. The
+eighth, `"turbo"` (`"H"`), is a rainbow: it runs dark to light and back to dark, so
+it has none of these properties.
+
+For groups, `scale_color_viridis_d()` spaces the colours evenly along the palette:
+
+```{r}
+peng <- na.omit(datasets::penguins)
+
+vplot(peng, width = 7, height = 4) |>
+  mark_point(x = flipper_len, y = body_mass, color = species, size = 2, alpha = 0.8) |>
+  scale_color_viridis_d() |>
+  labs(x = "flipper length (mm)", y = "body mass (g)", color = NULL)
+```
+
+For a continuous value, `scale_fill_viridis_c()` is a gradient. Here is the height
+of Maunga Whau, Auckland's volcano, in `"magma"`:
+
+```{r}
+volcano_df <- data.frame(
+  x = as.vector(row(volcano)),
+  y = as.vector(col(volcano)),
+  height = as.vector(volcano)
+)
+
+p <- vplot(volcano_df, width = 7, height = 4) |>
+  mark_raster(x = x, y = y, fill = height) |>
+  scale_fill_viridis_c(option = "magma") |>
+  coord_fixed() |>
+  labs(x = NULL, y = NULL, fill = "height (m)")
+p
+```
+
+```{r}
+#| include: false
+thumb(p, "viridis")
+```
+
+`scale_fill_viridis_b()` cuts the same values into bins, one flat colour each, which
+reads more like a contour map. `"cividis"` is the option tuned for readers with
+red-green colour blindness:
+
+```{r}
+vplot(volcano_df, width = 7, height = 4) |>
+  mark_raster(x = x, y = y, fill = height) |>
+  scale_fill_viridis_b(option = "cividis", breaks = seq(100, 180, by = 20)) |>
+  coord_fixed() |>
+  labs(x = NULL, y = NULL, fill = "height (m)")
+```
