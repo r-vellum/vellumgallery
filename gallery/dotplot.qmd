@@ -1,6 +1,6 @@
 ---
 title: "Dot plots"
-description: "mark_dotplot() stacks one dot per observation, a histogram that still shows every value, binned and drawn as ggplot2's geom_dotplot()."
+description: "mark_dotplot() stacks one dot per observation, a histogram that still shows every value, binned as ggplot2's geom_dotplot() bins it."
 categories: [Basics, Statistical]
 image: figs/dotplot.png
 ---
@@ -33,8 +33,10 @@ p
 thumb(p, "dotplot")
 ```
 
-Map `fill` to a group and the groups share the stacks, each dot coloured by its own
-group:
+Map `fill` to a group and the groups share the bins and the stacks, each dot
+coloured by its own group. That is `geom_dotplot(binpositions = "all", stackgroups =
+TRUE)` in ggplot2; by default `geom_dotplot()` bins and stacks each group on its own,
+so the stacks of different groups overlap:
 
 ```{r}
 vplot(mtcars, width = 7, height = 3.6) |>

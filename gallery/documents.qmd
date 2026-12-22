@@ -81,7 +81,7 @@ render_all(by_cyl, "figs")
 When the list is named, `paths` may be a single existing directory and each plot is
 written to `<name>.png` inside it. Otherwise pass one path per plot, and each format
 follows its own extension. On Linux and other Unix systems the plots render in forked
-worker processes, one per core. On macOS they render one after another unless you
+worker processes, one per core but never more than there are plots. On macOS they render one after another unless you
 ask for `workers = 2` or more, which starts that many separate R sessions; on Windows
 they always render in turn, and `workers = 1` renders in turn everywhere. Parallel
 rendering is worth reaching for when the plots are substantial. For three small
