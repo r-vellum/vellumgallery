@@ -14,8 +14,8 @@ A binned colour scale has two things to communicate: which colour means what, an
 the class boundaries were put. The second one decides how the figure reads, and a column
 of detached swatches buries it in interval notation.
 
-Start with the default legend for a binned scale. Five classes of daily maximum
-temperature, cut at the quintiles:
+Start with a legend that lists the classes, `guide_legend()`. Five classes of daily
+maximum temperature, cut at the quintiles:
 
 ```{r}
 aq <- datasets::airquality
@@ -26,7 +26,8 @@ p <- vplot(aq, width = 8.4, height = 3.4) |>
   mark_tile(x = Day, y = month, fill = Temp) |>
   scale_fill_binned(style = "quantile", n = 5, palette = warm) |>
   labs(title = "Daily maximum temperature, New York 1973",
-       x = "day of month", y = NULL, fill = "°F")
+       x = "day of month", y = NULL, fill = "°F") |>
+  guides(fill = guide_legend())
 ```
 
 ```{r}
@@ -37,8 +38,8 @@ p
 Five boxes, each labelled `[a, b)`, and the reader parses six numbers out of five
 intervals to work out that the classes are not the same width.
 
-`guide_coloursteps()` draws the same scale as one bar, the classes stacked in order and
-labelled at the boundaries between them:
+`guide_coloursteps()`, the default for a binned scale, draws the same scale as one bar,
+the classes stacked in order and labelled at the boundaries between them:
 
 ```{r}
 p2 <- p |> guides(fill = guide_coloursteps())
