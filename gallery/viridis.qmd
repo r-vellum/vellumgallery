@@ -15,8 +15,9 @@ steps in the data as equal steps in colour, the order survives a greyscale print
 the common forms of colour blindness do not collapse neighbouring colours. vellumplot
 draws them from viridisLite, the same colours ggplot2's viridis scales use. Each scale
 takes viridisLite's `option`: `"viridis"` (the default), `"magma"`, `"inferno"`,
-`"plasma"`, `"cividis"`, `"rocket"`, `"mako"` and `"turbo"`, or the letters `"A"` to
-`"H"`.
+`"plasma"`, `"cividis"`, `"rocket"` and `"mako"`, or the letters `"A"` to `"G"`. The
+eighth, `"turbo"` (`"H"`), is a rainbow: it runs dark to light and back to dark, so
+it has none of these properties.
 
 For groups, `scale_color_viridis_d()` spaces the colours evenly along the palette:
 
