@@ -1,6 +1,6 @@
 ---
 title: "Reports, decks, and batch export"
-description: "pdf_pages() writes many plots into one PDF, or splits a faceted plot into one page per facet, and render_all() renders a list of plots to separate files across CPU cores."
+description: "pdf_pages() writes many plots into one PDF, or splits a faceted plot into one page per facet, and render_all() renders a list of plots to separate files, in parallel where the platform allows it."
 categories: [Composition]
 image: figs/documents.png
 ---
@@ -68,8 +68,8 @@ pdf_pages(faceted, "figs/documents-facets.pdf")
 
 ## Rendering a batch in parallel
 
-`render_all()` takes a list of plots and a list of paths, and renders them across
-CPU cores. Whole plots are independent, so this is embarrassingly parallel, and the
+`render_all()` takes a list of plots and a list of paths, and renders them in
+parallel where it can. Whole plots are independent, so this is embarrassingly parallel, and the
 output is byte-identical to rendering them one at a time. That last property is what
 makes it safe for anything snapshot-tested.
 
@@ -80,10 +80,12 @@ render_all(by_cyl, "figs")
 
 When the list is named, `paths` may be a single existing directory and each plot is
 written to `<name>.png` inside it. Otherwise pass one path per plot, and each format
-follows its own extension. Parallelism uses process forks, so it speeds things up on
-macOS and Linux and falls back to sequential on Windows; `workers = 1` forces that
-everywhere. It is worth reaching for when the plots are substantial. For three small
-scatters, the fork overhead is most of the runtime.
+follows its own extension. On Linux and other Unix systems the plots render in forked
+worker processes, one per core. On macOS they render one after another unless you
+ask for `workers = 2` or more, which starts that many separate R sessions; on Windows
+they always render in turn, and `workers = 1` renders in turn everywhere. Parallel
+rendering is worth reaching for when the plots are substantial. For three small
+scatters, starting the workers is most of the runtime.
 
 Both build on the engine's `vellum::pdf_pages()` and `vellum::render_all()`. For
 arranging several plots *inside one figure* rather than across pages, see
