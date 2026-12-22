@@ -19,7 +19,7 @@ glyphs in the same places.
 
 `md()` labels take inline math between `$` signs, so a title can mix prose in
 the plot's own font with a symbol or two. A closing `$` followed by a letter or
-a digit stays a dollar sign, so "costs $5" and "($M)" are left alone. Where a
+a digit stays a dollar sign, so "costs \$5" and "(\$M)" are left alone. Where a
 dollar sign would otherwise start a formula, write `\$`.
 
 ```{r}
