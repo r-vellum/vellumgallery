@@ -29,13 +29,19 @@ assets/              Hex logos and favicon
 
 ## Building locally
 
-Rendering the examples requires the vellum packages (and therefore a Rust
-toolchain to build `vellum`):
+Rendering the examples requires the vellum packages. r-universe builds their
+main branches; on Windows and macOS this installs binaries, so no Rust
+toolchain is needed:
 
 ```r
-# install.packages("pak")
-pak::pak(c("r-vellum/vellum", "r-vellum/vellumplot", "r-vellum/vellumwidget"))
+install.packages("vellumverse", repos = c("https://schochastics.r-universe.dev", getOption("repos")))
 ```
+
+`vellumverse` pulls in `vellum`, `vellumplot` and `vellumwidget`. On Linux the
+same call builds `vellum` from source unless `repos` points at r-universe's
+[Ubuntu binaries](https://docs.r-universe.dev/install/binaries.html). Building
+from source (also `pak::pak("r-vellum/vellumverse")`) needs a Rust toolchain
+(`cargo`, and `rustc` >= 1.92).
 
 Then:
 
