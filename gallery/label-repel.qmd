@@ -34,9 +34,9 @@ p_bad
 Add `repel = TRUE` and the labels move apart:
 
 ```{r}
-p_good <- vplot(arrests, width = 7, height = 4.8) |>
+p_good <- vplot(arrests, width = 8.5, height = 6) |>
   mark_point(x = assault, y = murder, size = 1.8, color = "#6b4f2c") |>
-  mark_text(x = assault, y = murder, label = state, size = 7, repel = TRUE) |>
+  mark_text(x = assault, y = murder, label = state, size = 6, repel = TRUE) |>
   xlim(20, 380) |>
   labs(title = "Repelled", x = "assaults per 100k", y = "murders per 100k")
 ```
@@ -68,9 +68,9 @@ A faceted plot is solved per panel, with each panel's labels kept inside
 it:
 
 ```{r}
-p_facet <- vplot(arrests, width = 7.5, height = 5) |>
+p_facet <- vplot(arrests, width = 8.5, height = 6.5) |>
   mark_point(x = assault, y = murder, size = 1.6, color = "#6b4f2c") |>
-  mark_text(x = assault, y = murder, label = state, size = 6, repel = TRUE) |>
+  mark_text(x = assault, y = murder, label = state, size = 5, repel = TRUE) |>
   facet_wrap(~region) |>
   xlim(0, 400) |>
   labs(title = "Solved per panel", x = "assaults per 100k", y = "murders per 100k")

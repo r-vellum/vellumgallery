@@ -101,7 +101,7 @@ out <- which(!club)
 out <- out[order(ang[out])]
 ang[out] <- seq(0, 2 * pi, length.out = length(out) + 1)[-1] + ang[out[1]]
 
-r <- ifelse(club, 1, 1.9)
+r <- ifelse(club, 1.1, 1.9)
 xy <- cbind(r * cos(ang), r * sin(ang))
 ```
 
@@ -129,7 +129,7 @@ net <- net |>
   mark_edges(color = "#6b4f2c", alpha = 0.3, linewidth = n) |>
   scale_edge_width(range = c(0.3, 2.5)) |>
   mark_node_pie(cols = types, size = 2.4, data = abroad) |>
-  mark_node_pie(cols = types, size = 4.2, data = clubs) |>
+  mark_node_pie(cols = types, size = 3.8, data = clubs) |>
   scale_fill_manual(values = pal, breaks = names(pal),
                     labels = c("fee", "loan", "loan return", "free", "other")) |>
   mark_node_text(label = name, size = 7, data = abroad, color = "#5a4a32",

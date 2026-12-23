@@ -31,5 +31,6 @@ gallery/spec-as-data.qmd require ^#> ! Cannot serialize params\$fill\.
 # spec_diagnose() reports the misspelt field.
 gallery/spec-as-data.qmd require ^#> .*chr "Unknown field 'weihgt'\."
 
-# The first figure lists the classes as [a, b) swatches; the prose reads them.
-gallery/colour-steps.qmd require \[[0-9]+, [0-9]+\)
+# The first figure's class legend, guide_bins(show.limits = TRUE), labels all six
+# quintile boundaries the prose reads, in order from 56 to 97.
+gallery/colour-steps.qmd require vp-classes-1-t.*>56</text>.*>69</text>.*>76\.8</text>.*>81</text>.*>86</text>.*>97</text>

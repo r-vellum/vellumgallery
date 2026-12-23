@@ -105,6 +105,7 @@ even when you have not written any alt text of your own.
 p_facet <- vplot(pen) |>
   mark_point(x = flipper_length_mm, y = body_mass_g, color = species, size = 1.6) |>
   facet_wrap(~island) |>
+  scale_x_continuous(breaks = c(180, 200, 220)) |>
   labs(title = "Body mass by island",
        x = "flipper length (mm)", y = "body mass (g)", color = "species")
 ```
