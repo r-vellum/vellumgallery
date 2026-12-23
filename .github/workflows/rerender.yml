@@ -82,23 +82,22 @@ jobs:
           pkgs="vellum vellumplot vellumwidget vellumverse"
           # Linux binaries live in a repository per distribution, architecture
           # and R version; r-universe's main URL serves source on Linux.
-          repo="$UNIVERSE/bin/linux/$(. /etc/os-release && echo "$VERSION_CODENAME")-$(uname -m)/$(Rscript -e 'cat(paste(unclass(getRversion())[[1]][1:2], collapse = "."))')"
+          codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+          arch=$(uname -m)
+          rver=$(Rscript -e 'cat(paste(unclass(getRversion())[[1]][1:2], collapse = "."))')
+          repo="$UNIVERSE/bin/linux/$codename-$arch/$rver"
           why=""
           [ "$FROM_SOURCE" = true ] && why="the run asked for a source build"
           shas=""
           if [ -z "$why" ]; then
-            binaries=$(curl -fsSL "$repo/src/contrib/PACKAGES") || binaries=""
             for p in $pkgs; do
-              head=$(git ls-remote "https://github.com/r-vellum/$p" HEAD | cut -f1)
-              api=$(curl -fsSL "$UNIVERSE/api/packages/$p") || api="{}"
-              built=$(printf '%s' "$api" | jq -r '.RemoteSha // ""')
-              version=$(printf '%s' "$api" | jq -r '.Version // ""')
+              head=$(git ls-remote "https://github.com/r-vellum/$p" HEAD | cut -f1) || head=""
+              # The commit of the binary this runner would install (packages
+              # without compiled code have one binary for every architecture).
+              built=$(curl -fsSL "$UNIVERSE/api/packages/$p" | jq -r --arg d "$codename" --arg a "$arch" --arg r "$rver." \
+                '[._binaries[] | select(.os == "linux" and .distro == $d and (.arch == $a or .arch == null) and (.r | startswith($r)))][0].commit // ""') || built=""
               if [ -z "$head" ] || [ "$head" != "$built" ]; then
-                why="r-universe has r-vellum/$p at ${built:0:7}, main is at ${head:0:7}"
-                break
-              fi
-              if ! printf '%s\n' "$binaries" | grep -A1 -x "Package: $p" | grep -qx "Version: $version"; then
-                why="$repo has no $p $version binary yet"
+                why="r-universe's r-vellum/$p binary is from ${built:0:7}, main is at ${head:0:7}"
                 break
               fi
               shas="$shas $p=$head"
