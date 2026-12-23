@@ -80,20 +80,30 @@ jobs:
           UNIVERSE: https://schochastics.r-universe.dev
         run: |
           pkgs="vellum vellumplot vellumwidget vellumverse"
+          # Linux binaries live in a repository per distribution, architecture
+          # and R version; r-universe's main URL serves source on Linux.
+          repo="$UNIVERSE/bin/linux/$(. /etc/os-release && echo "$VERSION_CODENAME")-$(uname -m)/$(Rscript -e 'cat(paste(unclass(getRversion())[[1]][1:2], collapse = "."))')"
           why=""
           [ "$FROM_SOURCE" = true ] && why="the run asked for a source build"
           if [ -z "$why" ]; then
+            binaries=$(curl -fsSL "$repo/src/contrib/PACKAGES") || binaries=""
             for p in $pkgs; do
               head=$(git ls-remote "https://github.com/r-vellum/$p" HEAD | cut -f1)
-              built=$(curl -fsSL "$UNIVERSE/api/packages/$p" | jq -r '.RemoteSha // ""') || built=""
+              api=$(curl -fsSL "$UNIVERSE/api/packages/$p") || api="{}"
+              built=$(printf '%s' "$api" | jq -r '.RemoteSha // ""')
+              version=$(printf '%s' "$api" | jq -r '.Version // ""')
               if [ -z "$head" ] || [ "$head" != "$built" ]; then
                 why="r-universe has r-vellum/$p at ${built:0:7}, main is at ${head:0:7}"
+                break
+              fi
+              if ! printf '%s\n' "$binaries" | grep -A1 -x "Package: $p" | grep -qx "Version: $version"; then
+                why="$repo has no $p $version binary yet"
                 break
               fi
             done
           fi
           if [ -z "$why" ]; then
-            echo "options(repos = c(getOption(\"repos\"), vellum = \"$UNIVERSE\"))" >> ~/.Rprofile
+            echo "options(repos = c(getOption(\"repos\"), vellum = \"$repo\"))" >> ~/.Rprofile
             echo "refs=$(printf 'any::%s ' $pkgs)" >> "$GITHUB_OUTPUT"
             echo "source=false" >> "$GITHUB_OUTPUT"
             echo "::notice::vellum packages from r-universe binaries of their main branches"
