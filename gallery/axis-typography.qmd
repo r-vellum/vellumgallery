@@ -82,8 +82,8 @@ p3 <- vplot(laender, width = 6, height = 4.2) |>
   mark_bar(x = state, y = pop, fill = "#c9a874") |>
   theme(axis.text.x = element_text(angle = 45)) |>
   labs(
-    title = paste("A title long enough that it cannot possibly fit on one line",
-                  "of a six-inch figure, and so does not try to"),
+    title = paste("A title too long to fit on one line of a six-inch figure",
+                  "wraps onto a second line"),
     subtitle = "The subtitle wraps on the same rule, and the caption below it does too",
     caption = paste("Source: made up for this page. Wrapping happens at the",
                     "measured width of the page, not at a guessed character count."),
