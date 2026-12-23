@@ -134,7 +134,7 @@ net <- net |>
                     labels = c("fee", "loan", "loan return", "free", "other")) |>
   mark_node_text(label = name, size = 7, data = abroad, color = "#5a4a32",
                  repel = TRUE, point_padding = 3, seed = 1) |>
-  mark_node_text(label = name, size = 8, data = clubs, fontface = "bold",
+  mark_node_text(label = name, size = 7.5, data = clubs, fontface = "bold",
                  repel = TRUE, point_padding = 4, seed = 1) |>
   labs(
     title = "Who traded with whom: Bundesliga transfers, summer 2025",
