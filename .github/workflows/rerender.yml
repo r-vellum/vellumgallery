@@ -32,6 +32,11 @@ on:
   schedule:
     - cron: "17 5 * * 1" # Mondays, 05:17 UTC
   workflow_dispatch:
+    inputs:
+      from-source:
+        description: Build the vellum packages from GitHub even when r-universe has their main branches
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,14 +59,6 @@ jobs:
         with:
           persist-credentials: false
 
-      # vellum compiles a Rust crate when it installs.
-      # Its cargo cache wants a Cargo.toml in the checkout, which this repo
-      # does not have; the crate is built inside the R package install.
-      - name: Set up Rust
-        uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          cache: false
-
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
@@ -70,6 +67,66 @@ jobs:
         with:
           use-public-rspm: true
 
+      # r-universe builds each vellum package from its main branch. When it
+      # has built the commit that is main's head for all four, they come as
+      # binaries from there, so the job compiles no Rust. Otherwise (r-universe
+      # lags a recent merge, or a manual run asks for it) all four are built
+      # from their GitHub main branches; mixing the two would let pak see two
+      # sources for one package.
+      - name: Binary or source vellum packages
+        id: vellum
+        env:
+          FROM_SOURCE: ${{ inputs.from-source }}
+          UNIVERSE: https://schochastics.r-universe.dev
+        run: |
+          pkgs="vellum vellumplot vellumwidget vellumverse"
+          # Linux binaries live in a repository per distribution, architecture
+          # and R version; r-universe's main URL serves source on Linux.
+          codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+          arch=$(uname -m)
+          rver=$(Rscript -e 'cat(paste(unclass(getRversion())[[1]][1:2], collapse = "."))')
+          repo="$UNIVERSE/bin/linux/$codename-$arch/$rver"
+          why=""
+          [ "$FROM_SOURCE" = true ] && why="the run asked for a source build"
+          shas=""
+          if [ -z "$why" ]; then
+            for p in $pkgs; do
+              head=$(git ls-remote "https://github.com/r-vellum/$p" HEAD | cut -f1) || head=""
+              # The commit of the binary this runner would install (packages
+              # without compiled code have one binary for every architecture).
+              built=$(curl -fsSL "$UNIVERSE/api/packages/$p" | jq -r --arg d "$codename" --arg a "$arch" --arg r "$rver." \
+                '[._binaries[] | select(.os == "linux" and .distro == $d and (.arch == $a or .arch == null) and (.r | startswith($r)))][0].commit // ""') || built=""
+              if [ -z "$head" ] || [ "$head" != "$built" ]; then
+                why="r-universe's r-vellum/$p binary is from ${built:0:7}, main is at ${head:0:7}"
+                break
+              fi
+              shas="$shas $p=$head"
+            done
+          fi
+          if [ -z "$why" ]; then
+            echo "options(repos = c(getOption(\"repos\"), vellum = \"$repo\"))" >> ~/.Rprofile
+            echo "refs=$(printf 'any::%s ' $pkgs)" >> "$GITHUB_OUTPUT"
+            echo "source=false" >> "$GITHUB_OUTPUT"
+            # pak records a binary's version, not its commit, so keep the commits
+            # for the "Package versions" step.
+            echo "VELLUM_SHAS=$shas" >> "$GITHUB_ENV"
+            echo "::notice::vellum packages from r-universe binaries of their main branches"
+          else
+            echo "refs=$(printf 'github::r-vellum/%s ' $pkgs)" >> "$GITHUB_OUTPUT"
+            echo "source=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::vellum packages built from GitHub: $why"
+          fi
+
+      # vellum compiles a Rust crate when it installs from source.
+      # Its cargo cache wants a Cargo.toml in the checkout, which this repo
+      # does not have; the crate is built inside the R package install.
+      - name: Set up Rust
+        if: steps.vellum.outputs.source == 'true'
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          rustflags: ""
+          cache: false
+
       # The four vellum packages from their main branches, plus everything the
       # gallery pages load.
       - name: Install R packages
@@ -77,10 +134,7 @@ jobs:
         with:
           cache-version: rerender-1
           packages: |
-            github::r-vellum/vellum
-            github::r-vellum/vellumplot
-            github::r-vellum/vellumwidget
-            github::r-vellum/vellumverse
+            ${{ steps.vellum.outputs.refs }}
             any::rmarkdown
             any::knitr
             any::crosstalk
@@ -103,7 +157,7 @@ jobs:
 
       - name: Package versions
         run: |
-          Rscript -e 'for (p in c("vellum", "vellumplot", "vellumwidget", "vellumverse")) cat(sprintf("- %s %s (r-vellum/%s@%s)\n", p, format(packageVersion(p)), p, substr(packageDescription(p)$RemoteSha, 1, 7)))' | tee versions.md
+          Rscript -e 'shas <- strsplit(strsplit(trimws(Sys.getenv("VELLUM_SHAS")), " +")[[1]], "="); shas <- setNames(vapply(shas, `[`, "", 2), vapply(shas, `[`, "", 1)); for (p in c("vellum", "vellumplot", "vellumwidget", "vellumverse")) { d <- packageDescription(p); github <- identical(d$RemoteType, "github"); sha <- if (github) d$RemoteSha else shas[p]; cat(sprintf("- %s %s (r-vellum/%s@%s, %s)\n", p, d$Version, p, substr(sha, 1, 7), if (github) "built from GitHub" else "r-universe binary")) }' | tee versions.md
 
       # One page at a time so a single broken page does not hide the others.
       # Rendering a single page always executes it, even under `freeze: auto`,
