@@ -18,7 +18,7 @@ do this too, with `grid.ls()`, `getGrob()` and `editGrob()`; here the tree is a
 value rather than device state, and the same addressability is what `vl_hit_test()`
 and `vl_scene_model()` read geometry back through.
 
-Here is a plain bar chart built from named `rect_grob`s. Each bar carries a
+Here is a plain bar chart built from named `vl_rect_grob()`s. Each bar carries a
 `name` (`bar1`, `bar2`, ...) alongside its geometry and fill.
 
 ```{r}
