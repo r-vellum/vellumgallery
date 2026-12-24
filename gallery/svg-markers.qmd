@@ -13,7 +13,7 @@ source("_helper.R")
 Using icons as plotting symbols in R has usually meant rasterising: one small PNG
 stamped at every data point, soft at any zoom and useless in print. But an icon set
 already ships the thing you want, a path `d` string, and vellum can draw that path
-directly (`vellum::svg_grob()`), so `shape` accepts one.
+directly (`vellum::vl_svg_grob()`), so `shape` accepts one.
 
 Pass a literal `d` string for a constant marker:
 

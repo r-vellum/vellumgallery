@@ -12,7 +12,7 @@ source("_helper.R")
 
 The [paint model](paint-model.qmd) page drew gradients and blend modes with raw
 `vellum` grobs. None of that is locked away in the backend: a mark's `fill`
-accepts a `linear_gradient()` just like a colour string, and every mark takes a
+accepts a `vl_linear_gradient()` just like a colour string, and every mark takes a
 `blend` argument. So a plain grammar-of-graphics chart can paint with the full
 model.
 
@@ -35,18 +35,18 @@ peak <- function(d) d[which.max(d$y), ]
 ```
 
 Two things to know when you reach for a gradient in the grammar. Write the
-`linear_gradient()` *inline*: vellumplot reads a literal gradient constructor as
+`vl_linear_gradient()` *inline*: vellumplot reads a literal gradient constructor as
 a constant fill, but a value handed back from a helper as a mapped aesthetic.
 And the fade to transparent is just an `"…00"` alpha suffix on the end colour.
 
 ```{r}
 p <- vplot(adelie) |>
   mark_area(data = adelie,    x = x, y = y, color = "#08F7FE", blend = "screen",
-            fill = linear_gradient(c("#08F7FE", "#08F7FE00"), x1 = 0, y1 = 0, x2 = 0, y2 = 1)) |>
+            fill = vl_linear_gradient(c("#08F7FE", "#08F7FE00"), x1 = 0, y1 = 0, x2 = 0, y2 = 1)) |>
   mark_area(data = chinstrap, x = x, y = y, color = "#FE53BB", blend = "screen",
-            fill = linear_gradient(c("#FE53BB", "#FE53BB00"), x1 = 0, y1 = 0, x2 = 0, y2 = 1)) |>
+            fill = vl_linear_gradient(c("#FE53BB", "#FE53BB00"), x1 = 0, y1 = 0, x2 = 0, y2 = 1)) |>
   mark_area(data = gentoo,    x = x, y = y, color = "#F5D300", blend = "screen",
-            fill = linear_gradient(c("#F5D300", "#F5D30000"), x1 = 0, y1 = 0, x2 = 0, y2 = 1)) |>
+            fill = vl_linear_gradient(c("#F5D300", "#F5D30000"), x1 = 0, y1 = 0, x2 = 0, y2 = 1)) |>
   annotate("text", x = peak(adelie)$x,    y = peak(adelie)$y + 0.004,
            label = "Adelie",    color = "#08F7FE", fontface = "bold", size = 4.5) |>
   annotate("text", x = peak(chinstrap)$x, y = peak(chinstrap)$y + 0.004,

@@ -68,7 +68,7 @@ the estimate and its whisker.
 - `sec.axis = sec_axis(~ . * 2.20462)` adds pounds along the top. A secondary
   axis is a relabelling of the primary one, so it takes a formula from kilograms
   to pounds. On a log axis its default breaks are powers of ten as well.
-- `md()` labels take a small markdown subset: `*italic*`, `**bold**`,
+- `vl_md()` labels take a small markdown subset: `*italic*`, `**bold**`,
   `^superscript^` and `~subscript~`. They are measured like any other text, so
   the layout leaves room for the exponent.
 
@@ -93,10 +93,10 @@ p <- vplot(m, width = 6.5, height = 4.6) |>
     guide = guide_axis_logticks()
   ) |>
   labs(
-    title = md("Brain mass grows as body mass^0.75^"),
-    x = md("Body mass *M* (kg)"),
-    y = md("Brain mass *B* (g)"),
-    caption = md("62 mammal species (Allison & Cicchetti 1976). Line: least-squares fit of log~10~ *B* on log~10~ *M*.\nBars: geometric mean and 95% CI per decade of body mass, for decades with at least three species.")
+    title = vl_md("Brain mass grows as body mass^0.75^"),
+    x = vl_md("Body mass *M* (kg)"),
+    y = vl_md("Brain mass *B* (g)"),
+    caption = vl_md("62 mammal species (Allison & Cicchetti 1976). Line: least-squares fit of log~10~ *B* on log~10~ *M*.\nBars: geometric mean and 95% CI per decade of body mass, for decades with at least three species.")
   ) |>
   theme_classic()
 ```

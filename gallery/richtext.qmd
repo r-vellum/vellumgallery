@@ -1,6 +1,6 @@
 ---
-title: "Rich text labels with md()"
-description: "Markdown markup in titles and axis names: bold, italic, superscript, and subscript via md()."
+title: "Rich text labels with vl_md()"
+description: "Markdown markup in titles and axis names: bold, italic, superscript, and subscript via vl_md()."
 categories: [Text]
 image: figs/richtext.png
 ---
@@ -10,7 +10,7 @@ image: figs/richtext.png
 source("_helper.R")
 ```
 
-Wrap a label in `md()` and it accepts a small slice of Markdown: `**bold**`,
+Wrap a label in `vl_md()` and it accepts a small slice of Markdown: `**bold**`,
 `*italic*`, `^superscript^`, and `~subscript~`. It works anywhere a label does,
 including plot titles, subtitles, and axis names. Superscripts and subscripts
 earn their keep on units and formulae, like m^2^ or CO~2~.
@@ -21,10 +21,10 @@ peng <- na.omit(datasets::penguins)
 p <- vplot(peng) |>
   mark_point(x = bill_len, y = body_mass, color = species, size = 2) |>
   labs(
-    title = md("**Body mass** of *Pygoscelis* penguins"),
-    subtitle = md("Axis titles carry markup too: **bold**, *italic*, super/subscript"),
-    y = md("Body mass (kg x 10^3^)"),
-    x = md("Bill length (*mm*)"),
+    title = vl_md("**Body mass** of *Pygoscelis* penguins"),
+    subtitle = vl_md("Axis titles carry markup too: **bold**, *italic*, super/subscript"),
+    y = vl_md("Body mass (kg x 10^3^)"),
+    x = vl_md("Bill length (*mm*)"),
     color = "Species"
   )
 ```

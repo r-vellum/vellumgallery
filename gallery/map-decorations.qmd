@@ -62,7 +62,7 @@ p2 <- vplot(nc, width = 7.5, height = 4.4) |>
   coord_sf(crs = 3857, graticule = TRUE) |>
   mark_scalebar(distance = 100, unit = "mi", segments = 2, position = "bottomright",
                 height = 3, color = "#3a2f1e", fill = "#faf5ea") |>
-  mark_compass(position = "topleft", size = 14, color = "#3a2f1e", fill = "#6b4f2c") |>
+  mark_compass(position = "topright", size = 14, color = "#3a2f1e", fill = "#6b4f2c") |>
   labs(title = "Same map, furniture dressed to match", x = NULL, y = NULL) |>
   theme(axis.text = element_blank(), axis.ticks = element_blank(),
         axis.title = element_blank())

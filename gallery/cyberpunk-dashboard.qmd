@@ -18,7 +18,7 @@ the theme paints every panel on the same near-black canvas, the seams disappear.
 
 `glow()` haloes the stroked and point marks (the line and the scatter); it does
 not apply to bars or filled areas, so those lean on the neon palette and a
-`linear_gradient()` fill instead.
+`vl_linear_gradient()` fill instead.
 
 ```{r}
 set.seed(42)
@@ -26,7 +26,7 @@ set.seed(42)
 signal <- vplot(data.frame(t = 1:120, v = 40 + cumsum(rnorm(120, 0.1, 1.4)))) |>
   mark_area(
     x = t, y = v,
-    fill = linear_gradient(c("#08F7FE", "#08F7FE00"), x1 = 0, y1 = 1, x2 = 0, y2 = 0)
+    fill = vl_linear_gradient(c("#08F7FE", "#08F7FE00"), x1 = 0, y1 = 1, x2 = 0, y2 = 0)
   ) |>
   mark_line(x = t, y = v, color = "#08F7FE", effects = list(glow(size = 5))) |>
   labs(title = "SIGNAL", x = NULL, y = NULL) |>

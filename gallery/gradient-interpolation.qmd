@@ -12,7 +12,7 @@ suppressMessages(library(vellum))
 
 A gradient between two colours has to decide what sits in the middle. vellum lets
 you pick the colour space where that blend happens, through the `interpolation`
-argument on `linear_gradient()` and `radial_gradient()`.
+argument on `vl_linear_gradient()` and `vl_radial_gradient()`.
 
 `"srgb"` is the default and what most graphics backends do: a straight line in
 gamma-encoded sRGB. It is fast, but a ramp between two vivid colours dips through
@@ -55,11 +55,11 @@ pad <- 0.006
 
 s <- vl_scene(width = 8, height = 6, dpi = 150, bg = "white")
 
-s <- draw(s, text_grob("Gradient interpolation spaces", x = 0.5, y = 0.965,
+s <- vl_draw(s, vl_text_grob("Gradient interpolation spaces", x = 0.5, y = 0.965,
   gp = vl_gpar(col = "black", fontface = "bold", fontsize = 20)))
 for (j in seq_len(ncol)) {
   cx <- x0 + (j - 0.5) * colw
-  s <- draw(s, text_grob(modes[[j]], x = cx, y = 0.915,
+  s <- vl_draw(s, vl_text_grob(modes[[j]], x = cx, y = 0.915,
     gp = vl_gpar(col = "grey20", fontface = "bold", fontsize = 15)))
 }
 
@@ -68,17 +68,17 @@ for (j in seq_len(ncol)) {
 for (i in seq_len(nrow)) {
   p <- pairs[[i]]
   yc <- top - (i - 0.5) * rowh
-  s <- draw(s, text_grob(p$name, x = 0.01, y = yc, just = c("left", "centre"),
+  s <- vl_draw(s, vl_text_grob(p$name, x = 0.01, y = yc, just = c("left", "centre"),
     gp = vl_gpar(col = "grey20", fontsize = 12)))
   for (j in seq_len(ncol)) {
     cx <- x0 + (j - 0.5) * colw
     vp <- vl_viewport(x = cx, y = yc, width = colw - 2 * pad, height = rowh - 2 * pad)
-    grad <- linear_gradient(p$cols, x1 = 0, y1 = 0.5, x2 = 1, y2 = 0.5,
+    grad <- vl_linear_gradient(p$cols, x1 = 0, y1 = 0.5, x2 = 1, y2 = 0.5,
       interpolation = modes[[j]])
     s <- s |>
-      push(vp) |>
-      draw(rect_grob(gp = vl_gpar(col = "grey60", lwd = 0.5, fill = grad))) |>
-      pop()
+      vl_push(vp) |>
+      vl_draw(vl_rect_grob(gp = vl_gpar(col = "grey60", lwd = 0.5, fill = grad))) |>
+      vl_pop()
   }
 }
 ```
@@ -86,7 +86,7 @@ for (i in seq_len(nrow)) {
 ```{r}
 #| include: false
 dir.create("figs", showWarnings = FALSE)
-render(s, file.path("figs", "gradient-interpolation.png"))
+vl_render(s, file.path("figs", "gradient-interpolation.png"))
 ```
 
 ![](figs/gradient-interpolation.png){fig-alt="A grid of gradient swatches: five colour pairs down the rows, the srgb, oklab and oklch interpolation modes across the columns. sRGB ramps darken through the middle, oklab keeps even lightness but greys out near-complementary pairs, oklch holds chroma across the middle."}

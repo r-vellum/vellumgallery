@@ -90,4 +90,4 @@ concat(left, right, design = "AB") |>
 
 Both widgets are static HTML with no server behind them. The spec says what a
 gesture means, `vellumwidget` enacts it in the browser, and the same spec sent to
-`render()` for a PNG or SVG leaves the interaction out.
+`vl_render()` for a PNG or SVG leaves the interaction out.

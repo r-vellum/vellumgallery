@@ -142,4 +142,4 @@ p5
 All of this rests on the same property: text is measured in the engine, with no
 device open, so layout decisions can depend on how big the text actually is. Rich
 markup in labels is a separate feature, covered in
-[Rich text labels with md()](richtext.qmd).
+[Rich text labels with vl_md()](richtext.qmd).
