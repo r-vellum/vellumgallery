@@ -20,9 +20,10 @@ Fifty state names on one scatter, anchored at their points, produce a pile of
 overlapping text. `datasets::USArrests`, murder rate against assault rate:
 
 ```{r}
-p_bad <- vplot(arrests, width = 7, height = 4.8) |>
+p_bad <- vplot(arrests, width = 8.5, height = 6) |>
   mark_point(x = assault, y = murder, size = 1.8, color = "#6b4f2c") |>
-  mark_text(x = assault, y = murder, label = state, size = 7) |>
+  mark_text(x = assault, y = murder, label = state, size = 6) |>
+  xlim(20, 380) |>
   labs(title = "Anchored at the point", x = "assaults per 100k", y = "murders per 100k")
 ```
 
@@ -31,7 +32,8 @@ p_bad <- vplot(arrests, width = 7, height = 4.8) |>
 p_bad
 ```
 
-Add `repel = TRUE` and the labels move apart:
+Add `repel = TRUE` and the labels move apart. Everything else stays the same:
+the figure size, the label size and the axis limits.
 
 ```{r}
 p_good <- vplot(arrests, width = 8.5, height = 6) |>

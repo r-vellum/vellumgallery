@@ -10,7 +10,7 @@ image: figs/cyberpunk.png
 source("_helper.R")
 ```
 
-Layer effects and gradient fills are first-class. A `linear_gradient()` fades the
+Layer effects and gradient fills are first-class. A `vl_linear_gradient()` fades the
 area to transparent, `glow()` haloes the line, and `theme_cyberpunk()` sets the
 near-black canvas and neon palette.
 
@@ -26,7 +26,7 @@ area <- data.frame(x = 1:80, y = 20 + cumsum(rnorm(80, 0.05, 1)))
 p <- vplot(area) |>
   mark_area(
     x = x, y = y,
-    fill = linear_gradient(c("#08F7FE", "#08F7FE00"),
+    fill = vl_linear_gradient(c("#08F7FE", "#08F7FE00"),
                            x1 = 0, y1 = 1, x2 = 0, y2 = 0)
   ) |>
   mark_line(x = x, y = y, color = "#08F7FE", effects = list(glow(size = 5))) |>
@@ -59,7 +59,7 @@ peak$y <- peak$y - 2
 p2 <- vplot(area, width = 7, height = 4) |>
   mark_area(
     x = x, y = y,
-    fill = linear_gradient(c("#FE53BB", "#FE53BB00"),
+    fill = vl_linear_gradient(c("#FE53BB", "#FE53BB00"),
                            x1 = 0, y1 = 1, x2 = 0, y2 = 0)
   ) |>
   mark_line(x = x, y = y, color = "#FE53BB", effects = list(glow(size = 5))) |>

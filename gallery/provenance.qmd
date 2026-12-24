@@ -92,7 +92,7 @@ bad$actual
 ## The scene is a value too
 
 One layer down, the same idea applies to the scene rather than the plot.
-`vellum::scene_hash()` and `scene_diff()` compare two scenes structurally, reporting
+`vellum::vl_scene_hash()` and `vl_scene_diff()` compare two scenes structurally, reporting
 what changed rather than which pixels. That makes a better regression test than an
 image diff, because it does not care what the font stack looks like on the machine
 running the test.
@@ -100,18 +100,18 @@ running the test.
 ```{r}
 library(vellum)
 a <- vl_scene(4, 2, bg = "white") |>
-  draw(circle_grob(x = 0.4, y = 0.5, r = 0.2, gp = vl_gpar(fill = "#c9a874"),
+  vl_draw(vl_circle_grob(x = 0.4, y = 0.5, r = 0.2, gp = vl_gpar(fill = "#c9a874"),
                    name = "blob"))
 b <- vl_scene(4, 2, bg = "white") |>
-  draw(circle_grob(x = 0.4, y = 0.5, r = 0.2, gp = vl_gpar(fill = "#c1121f"),
+  vl_draw(vl_circle_grob(x = 0.4, y = 0.5, r = 0.2, gp = vl_gpar(fill = "#c1121f"),
                    name = "blob"))
 
-scene_hash(a) == scene_hash(b)
+vl_scene_hash(a) == vl_scene_hash(b)
 ```
 
 ```{r}
 #| message: true
-scene_diff(a, b)
+vl_scene_diff(a, b)
 ```
 
 Both of these are checks you can put in a test suite and have them mean something in

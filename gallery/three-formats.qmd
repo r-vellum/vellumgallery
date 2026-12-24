@@ -20,35 +20,35 @@ silently dropping it.
 
 ```{r}
 scene <- vl_scene(width = 6, height = 3, bg = "#faf5ea") |>
-  draw(rect_grob(
+  vl_draw(vl_rect_grob(
     width = 0.9, height = 0.78,
-    gp = vl_gpar(fill = linear_gradient(c("#6b4f2c", "#c9a874")), col = NA)
+    gp = vl_gpar(fill = vl_linear_gradient(c("#6b4f2c", "#c9a874")), col = NA)
   )) |>
-  draw(circle_grob(
+  vl_draw(vl_circle_grob(
     x = 0.18, y = 0.5, r = 0.22,
     gp = vl_gpar(fill = "#f7c948", col = NA)
   )) |>
-  draw(text_grob(
+  vl_draw(vl_text_grob(
     "vellum", x = 0.60, y = 0.5,
     gp = vl_gpar(fontsize = 54, col = "white", fontface = "bold")
   ))
 ```
 
-One scene value, three calls to `render()`. The output format follows the file
+One scene value, three calls to `vl_render()`. The output format follows the file
 extension:
 
 ```{r}
 #| eval: false
-render(scene, "vellum-logo.png")   # raster  (tiny-skia)
-render(scene, "vellum-logo.svg")   # vector  (hand-rolled SVG writer)
-render(scene, "vellum-logo.pdf")   # print   (krilla)
+vl_render(scene, "vellum-logo.png")   # raster  (tiny-skia)
+vl_render(scene, "vellum-logo.svg")   # vector  (hand-rolled SVG writer)
+vl_render(scene, "vellum-logo.pdf")   # print   (krilla)
 ```
 
 ```{r}
 #| include: false
 dir.create("figs", showWarnings = FALSE)
 for (ext in c("png", "svg", "pdf")) {
-  render(scene, file.path("figs", paste0("three-formats.", ext)))
+  vl_render(scene, file.path("figs", paste0("three-formats.", ext)))
 }
 ```
 

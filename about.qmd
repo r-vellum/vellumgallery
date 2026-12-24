@@ -22,8 +22,8 @@ page.*
 
 The three packages are worth using together because they share a single joint.
 vellum measures text and solves layout **without opening a device**, so a compiled
-scene can report where everything landed: `scene_model()` gives one row per drawn
-element with its data key and resolved device-pixel box, and `element_geometry()`
+scene can report where everything landed: `vl_scene_model()` gives one row per drawn
+element with its data key and resolved device-pixel box, and `vl_element_geometry()`
 gives the true vertices behind that box. vellumplot compiles a plot spec into such a
 scene. vellumwidget hosts that same scene in a browser, reading the table rather
 than re-drawing anything.
@@ -61,7 +61,7 @@ makes "identical pixels everywhere" checkable rather than claimed.
 Rendering is deterministic, so the same scene is byte-identical across platforms and
 figures can be snapshot-tested. The paint model covers gradients, tiling patterns,
 alpha and luminance masks, group opacity, blend modes, and real Gaussian blur. Large
-point clouds go through built-in aggregation with `datashade()`, and `sketch()`
+point clouds go through built-in aggregation with `vl_datashade()`, and `vl_sketch()`
 gives a hand-drawn look that is generated in the engine, so it is identical on every
 backend.
 

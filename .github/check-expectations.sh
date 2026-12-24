@@ -4,10 +4,14 @@
 #   .github/check-expectations.sh gallery/agent-specs.qmd
 #
 # Prints each expectation the page misses and exits 1 if there is one, or 2 if
-# the expectations file cannot be read. Run it after the page has rendered,
+# no page is given or the expectations file cannot be read. Run it after the page has rendered,
 # from the repository root: it reads the page's executed markdown from _freeze/.
 set -uo pipefail
 
+if [ "$#" -ne 1 ]; then
+  echo "usage: $0 <page.qmd>" >&2
+  exit 2
+fi
 page=$1
 expectations="${EXPECTATIONS:-.github/rerender-expectations.txt}"
 freeze="_freeze/${page%.qmd}/execute-results/html.json"

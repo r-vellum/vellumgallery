@@ -34,7 +34,7 @@ the host knows. That is fine for points. For anything long and thin it gives wro
 answers: a diagonal line's box covers most of the panel, so "the nearest mark" can
 be a series whose ink is nowhere near the cursor.
 
-vellum knows the actual shape. `element_geometry()` reports each element's true
+vellum knows the actual shape. `vl_element_geometry()` reports each element's true
 vertices in device pixels and `as_widget()` ships them, so picking happens in two
 steps. An R-tree shortlists candidates by box, which is safe because a box distance
 is never greater than the true distance, so nothing in range is missed. The

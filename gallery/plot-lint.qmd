@@ -98,10 +98,10 @@ lands behind it, a mark drawn outside the page, and a label nobody could read:
 library(vellum)
 
 vl_scene(4, 2, dpi = 96, bg = "white") |>
-  draw(text_grob("n = 120", x = 0.1, y = 0.9, gp = vl_gpar(fontsize = 2.5),
+  vl_draw(vl_text_grob("n = 120", x = 0.1, y = 0.9, gp = vl_gpar(fontsize = 2.5),
                  name = "n_label")) |>
-  draw(points_grob(2.4, 0.5, name = "stray_point")) |>
-  draw(text_grob("watermark", gp = vl_gpar(fontsize = 22, col = "#F2F2F2"),
+  vl_draw(vl_points_grob(2.4, 0.5, name = "stray_point")) |>
+  vl_draw(vl_text_grob("watermark", gp = vl_gpar(fontsize = 22, col = "#F2F2F2"),
                  name = "watermark")) |>
   vl_lint()
 ```

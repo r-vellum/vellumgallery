@@ -126,7 +126,7 @@ width, a lint finding). So:
   is raster only, so those two figures are PNGs.
 - Pages about the vellum backend (`strokes.qmd`, `paint-model.qmd`,
   `three-formats.qmd`, `retained-editing.qmd`) draw a `vl_scene()`, which has no
-  knitr print method, so they still `render()` a file and embed it. Animations,
+  knitr print method, so they still `vl_render()` a file and embed it. Animations,
   widget previews and the story pages' pre-rendered images are files too.
 - Interactive examples use `vellumwidget::as_widget()`; the widgets are
   self-contained and need no server.

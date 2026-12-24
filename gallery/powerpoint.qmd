@@ -1,6 +1,6 @@
 ---
 title: "Editable PowerPoint slides"
-description: "render_plot() writes a plot to a .pptx slide, pptx_pages() writes a deck, and as_dml() puts a plot on an officer slide. Every mark is a shape and every label a text box you can retype."
+description: "render_plot() writes a plot to a .pptx slide, vl_pptx_pages() writes a deck, and vl_as_dml() puts a plot on an officer slide. Every mark is a shape and every label a text box you can retype."
 categories: [Backend, Basics]
 image: figs/powerpoint-officer.png
 ---
@@ -42,7 +42,7 @@ render_plot(p, "figs/powerpoint-one.pptx")
 
 ## A deck
 
-`vellum::pptx_pages()` takes a list of plots and writes one slide each. The deck has a
+`vellum::vl_pptx_pages()` takes a list of plots and writes one slide each. The deck has a
 single slide size, the largest plot's, and a smaller plot is centred on its slide.
 The file carries no timestamps or user name, so the same plots always give the same
 bytes.
@@ -57,7 +57,7 @@ deck <- list(
     mark_bar(x = island, fill = species) |>
     labs(title = "Where each species was sampled", x = NULL, fill = NULL)
 )
-vellum::pptx_pages(deck, "figs/powerpoint-deck.pptx", title = "Palmer penguins")
+vellum::vl_pptx_pages(deck, "figs/powerpoint-deck.pptx", title = "Palmer penguins")
 ```
 
 [Download the three-slide deck](figs/powerpoint-deck.pptx){.btn .btn-primary .btn-sm download="penguins-deck.pptx"}
@@ -66,7 +66,7 @@ vellum::pptx_pages(deck, "figs/powerpoint-deck.pptx", title = "Palmer penguins")
 
 Most decks start from a template with a title placeholder and a house style. The
 [officer](https://davidgohel.github.io/officer/) package handles the deck, and
-`vellum::as_dml()` wraps the plot so `officer::ph_with()` can place it. The plot is
+`vellum::vl_as_dml()` wraps the plot so `officer::ph_with()` can place it. The plot is
 laid out again at the size of the placeholder, so its text keeps its point size
 instead of being stretched to fit.
 
@@ -75,7 +75,7 @@ doc <- officer::read_pptx() # or read_pptx("house-template.pptx")
 doc <- officer::add_slide(doc, layout = "Title and Content", master = "Office Theme")
 doc <- officer::ph_with(doc, "Bigger flippers, heavier penguins",
                         location = officer::ph_location_type("title"))
-doc <- officer::ph_with(doc, vellum::as_dml(labs(p, title = NULL)),
+doc <- officer::ph_with(doc, vellum::vl_as_dml(labs(p, title = NULL)),
                         location = officer::ph_location_type("body"))
 print(doc, target = tempfile(fileext = ".pptx"))
 ```
@@ -97,5 +97,5 @@ geometry in advance and folds simple opacity into the colours. A blend mode, mas
 blur becomes a picture of the region it covers, with a warning, so the slide still
 looks right but that part is no longer editable. Fonts are not embedded: a machine
 without the font substitutes another. `text = "outline"` writes glyph outlines
-instead, identical everywhere but no longer editable as text. `?vellum::as_dml` has
+instead, identical everywhere but no longer editable as text. `?vellum::vl_as_dml` has
 the details.

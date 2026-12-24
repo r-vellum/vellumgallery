@@ -10,7 +10,7 @@ image: figs/sketch.png
 source("_helper.R")
 ```
 
-`sketch()` renders grobs with a hand-drawn wobble; `theme_sketch()` applies the
+`vl_sketch()` renders grobs with a hand-drawn wobble; `theme_sketch()` applies the
 same look across a whole plot (but never to text). A `seed` keeps the wobble
 reproducible.
 
