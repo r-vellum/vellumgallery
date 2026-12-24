@@ -147,7 +147,7 @@ curve <- vl_lines_grob(0.05 + 0.9 * t, 0.5 + 0.3 * sin(3 * pi * t),
                     gp = vl_gpar(lwd = 22))
 outline <- vl_stroke_to_path(curve, width = 7, height = 2.4, dpi = 150)
 
-# The outline is a path_grob in millimetres: fill it like any other shape.
+# The outline is a vl_path_grob() in millimetres: fill it like any other shape.
 filled <- vl_scene(width = 7, height = 2.4, dpi = 150, bg = "#faf5ea") |>
   vl_draw(vl_path_grob(outline@x, outline@y, id = outline@id, rule = "winding",
                  gp = vl_gpar(fill = warm, col = NA)))
