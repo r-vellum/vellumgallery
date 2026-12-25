@@ -112,8 +112,12 @@ xy <- cbind(r * cos(ang), r * sin(ang))
 - `mark_node_pie()` replaces each node with a pie whose wedges come from the
   five count columns. It is drawn twice, from the club rows and from the country
   rows of `vgraph()`'s node table, so the clubs get larger pies.
-- `mark_node_text(repel = TRUE)` nudges every label off its pie and clear of
-  its neighbours, with a leader line where it had to move far.
+- `mark_node_text()` starts every label `dist` millimetres out from the
+  centre of the layout, past the rim of its pie, and `repel = TRUE` then moves
+  it clear of its neighbours and the other pies, with a leader line where it
+  had to move far. `box_padding = 1.5` keeps 1.5 mm free around each label, so
+  the labels stay clear of each other and of the pies even when the fonts or
+  the figure size change a little.
 - The pies share one fill scale over the five columns, so `scale_fill_manual()`
   sets their colours and the legend at the bottom names them.
 
@@ -133,9 +137,9 @@ net <- net |>
   scale_fill_manual(values = pal, breaks = names(pal),
                     labels = c("fee", "loan", "loan return", "free", "other")) |>
   mark_node_text(label = name, size = 7, data = abroad, color = "#5a4a32",
-                 repel = TRUE, point_padding = 3, seed = 1) |>
+                 dist = 5.5, repel = TRUE, box_padding = 1.5) |>
   mark_node_text(label = name, size = 8, data = clubs, fontface = "bold",
-                 repel = TRUE, point_padding = 4, seed = 1) |>
+                 dist = 7, repel = TRUE, box_padding = 1.5) |>
   labs(
     title = "Who traded with whom: Bundesliga transfers, summer 2025",
     subtitle = "Each pie splits a club's or a country's deals by type",
