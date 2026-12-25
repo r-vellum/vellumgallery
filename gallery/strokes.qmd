@@ -148,9 +148,11 @@ curve <- vl_lines_grob(0.05 + 0.9 * t, 0.5 + 0.3 * sin(3 * pi * t),
 outline <- vl_stroke_to_path(curve, width = 7, height = 2.4, dpi = 150)
 
 # The outline is a vl_path_grob() in millimetres: fill it like any other shape.
+# `nper` counts the points of each sub-path, which `path_id` numbers.
+rings <- rep(seq_along(outline@nper), outline@nper)
 filled <- vl_scene(width = 7, height = 2.4, dpi = 150, bg = "#faf5ea") |>
-  vl_draw(vl_path_grob(outline@x, outline@y, id = outline@id, rule = "winding",
-                 gp = vl_gpar(fill = warm, col = NA)))
+  vl_draw(vl_path_grob(outline@x, outline@y, path_id = rings, rule = "winding",
+                       gp = vl_gpar(fill = warm, col = NA)))
 ```
 
 ```{r}
