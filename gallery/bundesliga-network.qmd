@@ -80,8 +80,9 @@ England, so they get pulled to the middle and everything piles up around them.
 A layout with two rings reads better. The 18 clubs go on an inner circle, in the
 order a Kamada–Kawai layout of the club-to-club deals puts them, so clubs that
 trade with each other sit side by side. Every country goes on an outer ring at
-the average angle of the clubs it dealt with. `vgraph()` takes the resulting
-coordinate matrix as its `layout`.
+the average angle of the clubs it dealt with, except Germany, which dealt with
+all of them and so has no average angle; it goes on the left. `vgraph()` takes
+the resulting coordinate matrix as its `layout`.
 
 ```{r}
 und <- as_undirected(g, mode = "collapse")
@@ -94,7 +95,11 @@ ang[which(club)[order(atan2(kk[, 2] - mean(kk[, 2]), kk[, 1] - mean(kk[, 1])))]]
 
 for (v in which(!club)) {
   nb <- intersect(as.integer(neighbors(und, v)), which(club))
-  ang[v] <- atan2(mean(sin(ang[nb])), mean(cos(ang[nb])))
+  s <- mean(sin(ang[nb]))
+  co <- mean(cos(ang[nb]))
+  # Germany dealt with all 18 clubs, so its average direction is rounding
+  # noise that differs between machines: put it on the left instead.
+  ang[v] <- if (sqrt(s^2 + co^2) < 1e-9) pi else atan2(s, co)
 }
 # then spread the outer ring evenly, keeping that order
 out <- which(!club)
