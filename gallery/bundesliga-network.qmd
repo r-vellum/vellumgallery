@@ -117,12 +117,15 @@ xy <- cbind(r * cos(ang), r * sin(ang))
 - `mark_node_pie()` replaces each node with a pie whose wedges come from the
   five count columns. It is drawn twice, from the club rows and from the country
   rows of `vgraph()`'s node table, so the clubs get larger pies.
-- `mark_node_text()` starts every label `dist` millimetres out from the
-  centre of the layout, past the rim of its pie, and `repel = TRUE` then moves
-  it clear of its neighbours and the other pies, with a leader line where it
-  had to move far. `box_padding = 1.5` keeps 1.5 mm free around each label, so
-  the labels stay clear of each other and of the pies even when the fonts or
-  the figure size change a little.
+- `mark_node_text()` labels the clubs and the countries. `dist` starts each
+  label a few millimetres out from the centre of the layout, past the rim of
+  its pie. A club label then sits beside its pie, justified away from the
+  centre with `hjust = "outward"` and `vjust = "outward"`, so it extends into
+  the gap between the two rings and cannot cover its own pie. The countries
+  are packed more tightly, so their labels use `repel = TRUE` as well, which
+  moves them clear of each other and of the pies, with a leader line where a
+  label had to move far. `box_padding = 1.5` keeps 1.5 mm free around each of
+  them.
 - The pies share one fill scale over the five columns, so `scale_fill_manual()`
   sets their colours and the legend at the bottom names them.
 
@@ -144,7 +147,7 @@ net <- net |>
   mark_node_text(label = name, size = 7, data = abroad, color = "#5a4a32",
                  dist = 5.5, repel = TRUE, box_padding = 1.5) |>
   mark_node_text(label = name, size = 8, data = clubs, fontface = "bold",
-                 dist = 7, repel = TRUE, box_padding = 1.5) |>
+                 dist = 5, hjust = "outward", vjust = "outward") |>
   labs(
     title = "Who traded with whom: Bundesliga transfers, summer 2025",
     subtitle = "Each pie splits a club's or a country's deals by type",
