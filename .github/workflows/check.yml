@@ -1,0 +1,58 @@
+name: Check
+
+# Runs on pull requests what the publish workflow runs after merge, without
+# deploying: a page whose source no longer matches its `_freeze/` entry would
+# otherwise fail only the publish run on main. A separate workflow keeps
+# publish.yml's Pages permissions and its `pages` concurrency group, which
+# queues runs behind a deploy, away from pull requests.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      # Quarto reuses a page's frozen output only while the page's MD5 equals
+      # the `hash` recorded in `_freeze/<page>/execute-results/html.json`;
+      # otherwise it executes the page, which fails here because no R is
+      # installed. Name the pages up front so the error says what to do.
+      - name: Every page with R chunks has a current freeze
+        run: |
+          stale=0
+          for qmd in *.qmd gallery/*.qmd; do
+            grep -q '^```{r' "$qmd" || continue
+            json="_freeze/${qmd%.qmd}/execute-results/html.json"
+            if [ ! -f "$json" ]; then
+              echo "::error file=$qmd::$qmd has R chunks but no $json: render it (quarto render $qmd) and commit its _freeze/ entry"
+              stale=1
+              continue
+            fi
+            want=$(jq -r .hash "$json")
+            have=$(md5sum "$qmd" | cut -d' ' -f1)
+            if [ "$want" != "$have" ]; then
+              echo "::error file=$qmd::$qmd changed since its freeze was made: re-render it (quarto render $qmd) and commit the refreshed _freeze/ entry"
+              stale=1
+            fi
+          done
+          exit $stale
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      # The same render as publish.yml: no R, Rust or vellum packages, all
+      # computational output comes from _freeze/.
+      - name: Render site
+        uses: quarto-dev/quarto-actions/render@v2
+        with:
+          to: html
