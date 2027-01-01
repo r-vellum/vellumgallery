@@ -63,7 +63,11 @@ deploys `_site/` to GitHub Pages via the Pages Actions pipeline (Pages source:
 page's refreshed `_freeze/` entry** (and any changed images under
 `gallery/figs/` or `figs/`), rendered on Linux as described below. A page
 whose source no longer matches its frozen output is executed by the publish
-workflow, which has no R and fails.
+workflow, which has no R and fails. The check workflow
+(`.github/workflows/check.yml`) catches this on the pull request: it names
+every page whose source has changed since its freeze (or that has R chunks
+and no freeze), then renders the site from `_freeze/` exactly as the publish
+workflow does, without deploying.
 
 The frozen output also ages as the vellum packages change. Every Monday the
 re-render workflow (`.github/workflows/rerender.yml`) installs the main branch
