@@ -55,7 +55,7 @@ jobs:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           persist-credentials: false
 
@@ -249,7 +249,7 @@ jobs:
           fi
 
       - name: Upload the output
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: rerender-output
           path: |
@@ -279,7 +279,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Replace the committed output with the rendered one, so files a page
       # no longer writes disappear too.
@@ -287,7 +287,7 @@ jobs:
         run: rm -rf _freeze gallery/figs
 
       - name: Download the output
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: rerender-output
           path: ${{ runner.temp }}/rerender
@@ -303,7 +303,7 @@ jobs:
           cp "$out/failed.txt" "$RUNNER_TEMP/" 2>/dev/null || : > "$RUNNER_TEMP/failed.txt"
 
       - name: Open or update the pull request
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: rerender/weekly
           delete-branch: true
