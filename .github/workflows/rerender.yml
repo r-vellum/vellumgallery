@@ -139,6 +139,7 @@ jobs:
             any::knitr
             any::crosstalk
             any::DT
+            any::edgebundle
             any::gapminder
             any::ggplot2
             any::glue
@@ -148,12 +149,13 @@ jobs:
             any::magick
             any::MASS
             any::nycflights13
+            any::officer
             any::palmerpenguins
+            any::quantreg
             any::rnaturalearth
             any::rnaturalearthdata
             any::sf
             any::sessioninfo
-            github::schochastics/edgebundle
 
       - name: Package versions
         run: |
